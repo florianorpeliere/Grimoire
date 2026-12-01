@@ -2,11 +2,12 @@
 // retrieval smoke set (evals/retrieval-smoke.txt) through the SRD search and
 // reports, per configuration and group, how often an expected chunk comes
 // first and how often one is in the top results. It measures only: a low
-// score never makes it fail. The check subcommand validates the eval set
-// (evals/eval-set.txt): well-formed records and expected chunk ids that are
-// stored chunks. It never calls a text-generation API: the only remote calls
-// are to the database at DATABASE_URL and, for retrieval only, the Ollama
-// embedding server at OLLAMA_HOST.
+// score never makes it fail. With the flag -eval-set, it runs the eval set
+// (evals/eval-set.txt) instead and reports per category. The check
+// subcommand validates the eval set: well-formed records and expected chunk
+// ids that are stored chunks. It never calls a text-generation API: the only
+// remote calls are to the database at DATABASE_URL and, for retrieval only,
+// the Ollama embedding server at OLLAMA_HOST.
 package main
 
 import (
@@ -38,6 +39,7 @@ const defaultSmokeFile = "evals/retrieval-smoke.txt"
 const top = search.DefaultLimit
 
 var usage = fmt.Sprintf(`usage: evals retrieval [file]
+       evals retrieval -eval-set [file]
        evals check [file]
 
 retrieval: runs every question of the retrieval smoke set (default
@@ -55,6 +57,13 @@ Exit status: 0 when every configuration ran, whatever the scores; 1 on error:
 an expected id that is not a stored chunk, an unreachable database, or
 Ollama unset, unreachable or failing (the keyword results are printed
 first); 2 on a usage error.
+
+retrieval -eval-set: the same run on the eval set (default %[3]s),
+for its questions that cite chunks (rules, interaction); refusal and
+campaign questions are reported as skipped. It prints, per configuration
+and category, first-result and recall@%[2]d (an expected id of any citation
+group), and for interaction all-groups@%[2]d (an id of every group in the
+top %[2]d). Same exit status.
 
 check: parses the eval set (default %[3]s; format in evals/README.md),
 reports every malformed record with its line number, checks every expected
@@ -94,16 +103,23 @@ func main() {
 	}
 }
 
-// Subcommands.
+// Subcommands. cmdRetrievalSet is not typed as such: it is retrieval with
+// the flag flagEvalSet.
 const (
-	cmdRetrieval = "retrieval"
-	cmdCheck     = "check"
+	cmdRetrieval    = "retrieval"
+	cmdRetrievalSet = "retrieval " + flagEvalSet
+	cmdCheck        = "check"
 )
 
+// flagEvalSet makes retrieval run the eval set instead of the smoke set.
+const flagEvalSet = "-eval-set"
+
 // defaultFiles is the file of each subcommand when none is given.
-var defaultFiles = map[string]string{cmdRetrieval: defaultSmokeFile, cmdCheck: evalset.DefaultFile}
+var defaultFiles = map[string]string{
+	cmdRetrieval: defaultSmokeFile, cmdRetrievalSet: evalset.DefaultFile, cmdCheck: evalset.DefaultFile}
 
 // parseArgs returns the subcommand and the file named by the command line.
+// retrieval followed by the flag flagEvalSet is returned as cmdRetrievalSet.
 func parseArgs(args []string) (cmd, file string, err error) {
 	if len(args) == 0 {
 		return "", "", fmt.Errorf("%w: the subcommand is missing", errUsage)
@@ -116,7 +132,11 @@ func parseArgs(args []string) (cmd, file string, err error) {
 	default:
 		return "", "", fmt.Errorf("%w: unknown subcommand %q (want %s or %s)", errUsage, cmd, cmdRetrieval, cmdCheck)
 	}
-	switch rest := args[1:]; len(rest) {
+	rest := args[1:]
+	if cmd == cmdRetrieval && len(rest) > 0 && (rest[0] == flagEvalSet || rest[0] == "-"+flagEvalSet) {
+		cmd, rest = cmdRetrievalSet, rest[1:]
+	}
+	switch len(rest) {
 	case 0:
 		return cmd, defaultFiles[cmd], nil
 	case 1:
@@ -137,13 +157,32 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 	if err != nil {
 		return err
 	}
-	if cmd == cmdCheck {
+	switch cmd {
+	case cmdCheck:
 		return runCheck(ctx, file, getenv, stdout)
+	case cmdRetrievalSet:
+		qs, err := evalset.Read(file)
+		if err != nil {
+			return err
+		}
+		scored := setScored(qs)
+		return runRetrieval(ctx, file, setProbes(scored), getenv, stdout, newEmbedder,
+			func(w io.Writer, h header, results []result) error { return writeSetReport(w, h, qs, scored, results) })
 	}
 	qs, err := readSmoke(file)
 	if err != nil {
 		return err
 	}
+	return runRetrieval(ctx, file, smokeProbes(qs), getenv, stdout, newEmbedder,
+		func(w io.Writer, h header, results []result) error { return writeReport(w, h, qs, results) })
+}
+
+// runRetrieval runs the questions of file, as probes, through every
+// configuration and prints the report with write. Before any search, it
+// fails if an expected id is not a stored chunk. Without Ollama, the keyword
+// configuration still runs and is reported, then the run fails.
+func runRetrieval(ctx context.Context, file string, ps []probe, getenv func(string) string, stdout io.Writer,
+	newEmbedder newEmbedder, write func(io.Writer, header, []result) error) error {
 	dbURL, err := db.URLFromEnv(getenv)
 	if err != nil {
 		return err
@@ -159,7 +198,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 	if err != nil {
 		return err
 	}
-	if unknown := unknownIDs(qs, known); len(unknown) > 0 {
+	if unknown := unknownIDs(ps, known); len(unknown) > 0 {
 		return fmt.Errorf("%s: %d expected chunk id(s) are not stored chunks (check them against ingest srd -dry-run): %s",
 			file, len(unknown), strings.Join(unknown, ", "))
 	}
@@ -171,7 +210,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 	if ollamaErr == nil {
 		e = taggedEmbedder{e}
 	}
-	results, err := runAll(ctx, qs, configs(conn, e), top, ollamaErr)
+	results, err := runAll(ctx, ps, configs(conn, e), top, ollamaErr)
 	if err != nil {
 		return err
 	}
@@ -179,7 +218,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 	if ollamaReached(results) {
 		h.Model = e.Model()
 	}
-	if err := writeReport(stdout, h, qs, results); err != nil {
+	if err := write(stdout, h, results); err != nil {
 		return err
 	}
 	if err := skipped(results); err != nil {

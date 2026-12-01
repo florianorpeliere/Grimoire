@@ -102,7 +102,7 @@ func TestUnknownIDs(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := unknownIDs(qs, tt.known); !reflect.DeepEqual(got, tt.want) {
+			if got := unknownIDs(smokeProbes(qs), tt.known); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("unknownIDs = %v, want %v", got, tt.want)
 			}
 		})
@@ -145,7 +145,7 @@ func TestCommittedSmokeSet(t *testing.T) {
 // scripts/srd-download.sh. It is skipped when the file is absent (it is
 // never committed); the runner checks the ids against the database anyway.
 func TestCommittedIDsInChunkerOutput(t *testing.T) {
-	if unknown := unknownIDs(readCommitted(t), chunkerIDs(t)); len(unknown) > 0 {
+	if unknown := unknownIDs(smokeProbes(readCommitted(t)), chunkerIDs(t)); len(unknown) > 0 {
 		t.Errorf("expected ids not in the chunker output: %v", unknown)
 	}
 }

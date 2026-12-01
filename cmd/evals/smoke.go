@@ -128,17 +128,12 @@ func parseLine(s string) (question, error) {
 	return q, nil
 }
 
-// unknownIDs returns the expected ids that are not in known, sorted, each
-// once.
-func unknownIDs(qs []question, known map[string]bool) []string {
-	var out []string
-	for _, q := range qs {
-		for _, id := range q.Expected {
-			if !known[id] && !slices.Contains(out, id) {
-				out = append(out, id)
-			}
-		}
+// smokeProbes returns the questions as the runner searches them: any
+// expected id is a hit.
+func smokeProbes(qs []question) []probe {
+	ps := make([]probe, len(qs))
+	for i, q := range qs {
+		ps[i] = probe{Num: q.Num, Text: q.Text, Expected: q.Expected}
 	}
-	slices.Sort(out)
-	return out
+	return ps
 }

@@ -108,6 +108,7 @@ func TestShare(t *testing.T) {
 		{11, 20, "11/20 (55%)"},
 		{2, 3, "2/3 (67%)"},
 		{8, 8, "8/8 (100%)"},
+		{0, 0, "0/0 (-)"},
 	}
 	for _, tt := range tests {
 		if got := share(tt.n, tt.total); got != tt.want {
@@ -250,7 +251,7 @@ func TestRunAll(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			results, err := runAll(ctx, fakeQuestions, tt.cfgs(t), 8, tt.ollamaErr)
+			results, err := runAll(ctx, smokeProbes(fakeQuestions), tt.cfgs(t), 8, tt.ollamaErr)
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 					t.Fatalf("err = %v, want it to contain %q", err, tt.wantErr)
@@ -288,7 +289,7 @@ func TestWriteReport(t *testing.T) {
 		{Name: "keyword", Desc: "keyword desc",
 			Search: answers(map[string][]string{"q1": {"z", "a"}, "q2": {"b"}})},
 	}
-	results, err := runAll(ctx, fakeQuestions, cfgs, 8, nil)
+	results, err := runAll(ctx, smokeProbes(fakeQuestions), cfgs, 8, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
