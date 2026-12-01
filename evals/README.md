@@ -192,9 +192,6 @@ configuration and group (and per query type for `named`):
 Then the rank of each expected id per question and configuration ("not found" when it is not
 in the top 8), and the misses of each configuration with their first result.
 
-When no question cites a chunk (an empty set, or refusals only), the report says that nothing was
-run: nothing is searched or embedded, so no embedding model is named.
-
 There is no target and no threshold: a low score never fails the run. It exits 1 only on an
 error: a malformed file, an expected id that is not a stored chunk (all of them are listed), the
 database unreachable or not ingested, or Ollama not configured, unreachable or returning an error

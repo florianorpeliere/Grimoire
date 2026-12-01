@@ -99,11 +99,14 @@ func writeSetReport(w io.Writer, h header, all, scored []evalset.Question, resul
 	all8 := fmt.Sprintf("all-groups@%d", h.Top)
 	fmt.Fprintf(&b, "\nSummary (first-result: the first result is an expected id of any group; %s: a hit in the top %d;\n", recall, h.Top)
 	fmt.Fprintf(&b, "%s: an id of every citation group in the top %d)\n", all8, h.Top)
-	tw := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
+	// A skipped row keeps one empty cell per column, so that the columns stay
+	// aligned; the table is written apart to trim the trailing spaces.
+	var table strings.Builder
+	tw := tabwriter.NewWriter(&table, 0, 0, 2, ' ', 0)
 	fmt.Fprintf(tw, "configuration\tcategory\tfirst-result\t%s\t%s\n", recall, all8)
 	for _, r := range results {
 		if r.Skipped != nil {
-			fmt.Fprintf(tw, "%s\t(skipped)\n", r.Config.Name)
+			fmt.Fprintf(tw, "%s\t(skipped)\t\t\t\n", r.Config.Name)
 			continue
 		}
 		for _, t := range setTallies(scored, r.Outcomes) {
@@ -112,6 +115,9 @@ func writeSetReport(w io.Writer, h header, all, scored []evalset.Question, resul
 		}
 	}
 	tw.Flush()
+	for l := range strings.Lines(table.String()) {
+		b.WriteString(strings.TrimRight(l, " \n") + "\n")
+	}
 
 	fmt.Fprintf(&b, "\nRank of each expected id in the top %d, per question and configuration (group: the cite line)\n", h.Top)
 	tw = tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)

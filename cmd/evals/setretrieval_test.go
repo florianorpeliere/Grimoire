@@ -266,3 +266,37 @@ func TestWriteSetReport(t *testing.T) {
 		})
 	}
 }
+
+// TestWriteSetReportSummaryAligned compares the summary table as printed,
+// spaces kept, when Ollama fails: a skipped row keeps one cell per column, so
+// the header and the rows stay aligned, and no line ends with spaces.
+func TestWriteSetReportSummaryAligned(t *testing.T) {
+	scored := setScored(fakeSet)
+	cfgs := []config{
+		{Name: "hybrid", Desc: "hybrid desc", Ollama: true},
+		{Name: "keyword", Desc: "keyword desc", Search: answers(map[string][]string{"r1": {"a"}, "i2": {"d"}})},
+		{Name: "vector", Desc: "vector desc", Ollama: true},
+	}
+	results, err := runAll(context.Background(), setProbes(scored), cfgs, 8, errors.New("OLLAMA_HOST is not set"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bytes.Buffer
+	if err := writeSetReport(&out, header{File: "evals/x.txt", Top: 8}, fakeSet, scored, results); err != nil {
+		t.Fatal(err)
+	}
+	const want = "configuration  category     first-result  recall@8    all-groups@8\n" +
+		"hybrid         (skipped)\n" +
+		"keyword        rules        1/1 (100%)    1/1 (100%)  1/1 (100%)\n" +
+		"keyword        interaction  1/2 (50%)     1/2 (50%)   0/2 (0%)\n" +
+		"vector         (skipped)\n"
+	got := out.String()
+	start := strings.Index(got, "configuration  ")
+	end := strings.Index(got, "\n\nRank")
+	if start < 0 || end < start {
+		t.Fatalf("no summary table in the report:\n%s", got)
+	}
+	if table := got[start : end+1]; table != want {
+		t.Errorf("summary table =\n%s\nwant\n%s", table, want)
+	}
+}
