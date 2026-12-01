@@ -343,3 +343,28 @@ func TestWriteReport(t *testing.T) {
 		}
 	}
 }
+
+func TestOllamaReached(t *testing.T) {
+	ran := func(ollama bool, n int) result {
+		return result{Config: config{Name: "c", Ollama: ollama}, Outcomes: make([]outcome, n)}
+	}
+	tests := []struct {
+		name    string
+		results []result
+		want    bool
+	}{
+		{name: "an Ollama configuration ran on questions", results: []result{ran(false, 2), ran(true, 2)}, want: true},
+		{name: "only keyword ran", results: []result{ran(false, 2)}},
+		{name: "Ollama configuration skipped", results: []result{ran(false, 2),
+			{Config: config{Name: "hybrid", Ollama: true}, Skipped: errRefused}}},
+		{name: "no question: nothing embedded", results: []result{ran(false, 0), ran(true, 0)}},
+		{name: "no result", results: nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := ollamaReached(tt.results); got != tt.want {
+				t.Errorf("ollamaReached = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

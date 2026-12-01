@@ -69,14 +69,18 @@ ids of all its groups:
 
 - **first-result**: the first result is an expected id, of any group;
 - **recall@8**: an expected id, of any group, is in the top 8 (a hit);
-- **all-groups@8**, `interaction` only: an id of every citation group is in the top 8, so the
-  top 8 hold every passage a correct citation needs (`Question.Covered`). For a question with
-  one group it is the same as recall@8.
+- **all-groups@8**: an id of every citation group is in the top 8, so the top 8 hold every
+  passage a correct citation needs (`Question.Covered`). It is given for every category: a
+  `rules` record can have several groups too, and recall@8 counts it as a hit even when one of
+  the passages it needs is missing. For a question with one group it is the same as recall@8.
 
 They are given per configuration and category, as counts and shares (`0/0 (-)` for a category
 with no question yet). Then come the rank of each expected id per question and configuration,
 with its group (its `cite:` line), and the misses (no expected id in the top 8) of each
 configuration with their first result.
+
+When no question cites a chunk (an empty set, or refusals only), the report says that nothing was
+run: nothing is searched or embedded, so no embedding model is named.
 
 The scoring code is the smoke set's; only the report differs. Errors are the same as for the smoke
 set: a malformed record (reported as by `make eval-check`), an expected id that is not a stored
@@ -187,6 +191,9 @@ configuration and group (and per query type for `named`):
 
 Then the rank of each expected id per question and configuration ("not found" when it is not
 in the top 8), and the misses of each configuration with their first result.
+
+When no question cites a chunk (an empty set, or refusals only), the report says that nothing was
+run: nothing is searched or embedded, so no embedding model is named.
 
 There is no target and no threshold: a low score never fails the run. It exits 1 only on an
 error: a malformed file, an expected id that is not a stored chunk (all of them are listed), the

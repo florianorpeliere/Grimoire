@@ -87,6 +87,9 @@ func writeSetReport(w io.Writer, h header, all, scored []evalset.Question, resul
 		}
 	}
 	fmt.Fprintf(&b, "Top %d results per question. A question is a hit if an expected id of any citation group is in the top %d.\n", h.Top, h.Top)
+	if len(scored) == 0 {
+		b.WriteString("Nothing to run: no question cites a chunk, so nothing was searched or embedded.\n")
+	}
 	if h.Model != "" {
 		fmt.Fprintf(&b, "Embedding model: %s\n", h.Model)
 	}
@@ -95,29 +98,20 @@ func writeSetReport(w io.Writer, h header, all, scored []evalset.Question, resul
 	recall := fmt.Sprintf("recall@%d", h.Top)
 	all8 := fmt.Sprintf("all-groups@%d", h.Top)
 	fmt.Fprintf(&b, "\nSummary (first-result: the first result is an expected id of any group; %s: a hit in the top %d;\n", recall, h.Top)
-	fmt.Fprintf(&b, "%s, interaction only: an id of every citation group in the top %d)\n", all8, h.Top)
-	// The last column is empty but for interaction: the table is written
-	// apart so that the trailing spaces of its lines can be removed.
-	var table strings.Builder
-	tw := tabwriter.NewWriter(&table, 0, 0, 2, ' ', 0)
+	fmt.Fprintf(&b, "%s: an id of every citation group in the top %d)\n", all8, h.Top)
+	tw := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
 	fmt.Fprintf(tw, "configuration\tcategory\tfirst-result\t%s\t%s\n", recall, all8)
 	for _, r := range results {
 		if r.Skipped != nil {
-			fmt.Fprintf(tw, "%s\t(skipped)\t\t\t\n", r.Config.Name)
+			fmt.Fprintf(tw, "%s\t(skipped)\n", r.Config.Name)
 			continue
 		}
 		for _, t := range setTallies(scored, r.Outcomes) {
-			covered := ""
-			if t.Label == string(evalset.Interaction) {
-				covered = share(t.Covered, t.N)
-			}
-			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.Config.Name, t.Label, share(t.First, t.N), share(t.Hit, t.N), covered)
+			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\n", r.Config.Name, t.Label,
+				share(t.First, t.N), share(t.Hit, t.N), share(t.Covered, t.N))
 		}
 	}
 	tw.Flush()
-	for l := range strings.Lines(table.String()) {
-		b.WriteString(strings.TrimRight(l, " \n") + "\n")
-	}
 
 	fmt.Fprintf(&b, "\nRank of each expected id in the top %d, per question and configuration (group: the cite line)\n", h.Top)
 	tw = tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)

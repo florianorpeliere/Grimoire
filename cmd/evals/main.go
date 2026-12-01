@@ -62,8 +62,8 @@ retrieval -eval-set: the same run on the eval set (default %[3]s),
 for its questions that cite chunks (rules, interaction); refusal and
 campaign questions are reported as skipped. It prints, per configuration
 and category, first-result and recall@%[2]d (an expected id of any citation
-group), and for interaction all-groups@%[2]d (an id of every group in the
-top %[2]d). Same exit status.
+group) and all-groups@%[2]d (an id of every group in the top %[2]d). Same
+exit status.
 
 check: parses the eval set (default %[3]s; format in evals/README.md),
 reports every malformed record with its line number, checks every expected

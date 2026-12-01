@@ -187,6 +187,22 @@ func TestRetrievalDatabase(t *testing.T) {
 			t.Errorf("report has a skipped configuration:\n%s", out.String())
 		}
 	})
+	t.Run("eval set, nothing to run", func(t *testing.T) {
+		fake.Reset()
+		var out bytes.Buffer
+		err := run(ctx, []string{"retrieval", "-eval-set", writeSmoke(t, "1 refusal\nQ: Eldritch Knight?\nA: The SRD does not say.\ncite: -\n")},
+			testEnv, &out, factory)
+		if err != nil {
+			t.Fatalf("run: %v", err)
+		}
+		got := out.String()
+		if !strings.Contains(got, "Nothing to run") || strings.Contains(got, "Embedding model") {
+			t.Errorf("report should say nothing ran and name no model:\n%s", got)
+		}
+		if texts := fake.Texts(); len(texts) > 0 {
+			t.Errorf("embedded %q, want nothing", texts)
+		}
+	})
 	t.Run("eval set, Ollama unreachable", func(t *testing.T) {
 		down := &embedtest.Fake{ModelName: "fake-model", Dim: 1024, Err: errRefused}
 		var out bytes.Buffer

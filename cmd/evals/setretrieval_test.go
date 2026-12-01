@@ -43,10 +43,12 @@ func TestSetScoredAndProbes(t *testing.T) {
 }
 
 func TestSetTallies(t *testing.T) {
-	scored := setScored(fakeSet)
+	// multiRules is a rules record with two citation groups.
+	multiRules := []evalset.Question{{Num: 5, Category: evalset.Rules, Text: "r5", Expected: [][]string{{"a"}, {"g", "h"}}}}
 	tests := []struct {
 		name string
-		got  [][]string // search results per scored question
+		qs   []evalset.Question // fakeSet when nil
+		got  [][]string         // search results per scored question
 		want []setTally
 	}{
 		{
@@ -66,6 +68,24 @@ func TestSetTallies(t *testing.T) {
 			},
 		},
 		{
+			name: "rules with two groups, one missed: a hit, not every group",
+			qs:   multiRules,
+			got:  [][]string{{"a", "x"}},
+			want: []setTally{
+				{tally: tally{Label: "rules", N: 1, First: 1, Hit: 1}, Covered: 0},
+				{tally: tally{Label: "interaction"}},
+			},
+		},
+		{
+			name: "rules with two groups, both found",
+			qs:   multiRules,
+			got:  [][]string{{"x", "h", "a"}},
+			want: []setTally{
+				{tally: tally{Label: "rules", N: 1, First: 0, Hit: 1}, Covered: 1},
+				{tally: tally{Label: "interaction"}},
+			},
+		},
+		{
 			name: "misses",
 			got:  [][]string{nil, {"x"}, {"y"}},
 			want: []setTally{
@@ -76,6 +96,11 @@ func TestSetTallies(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			qs := tt.qs
+			if qs == nil {
+				qs = fakeSet
+			}
+			scored := setScored(qs)
 			outs := make([]outcome, len(scored))
 			for i, q := range setProbes(scored) {
 				outs[i] = score(q.Expected, tt.got[i], 8)
@@ -138,12 +163,15 @@ func TestWriteSetReport(t *testing.T) {
 	tests := []struct {
 		name    string
 		all     []evalset.Question
+		model   string
 		results []result
 		want    []string
+		notWant []string // substrings the report must not hold
 	}{
 		{
 			name:    "questions",
 			all:     fakeSet,
+			model:   "m",
 			results: results,
 			want: []string{
 				"Retrieval on the eval set evals/x.txt: 4 questions (rules 1, interaction 2, refusal 1, campaign 0)",
@@ -155,9 +183,9 @@ func TestWriteSetReport(t *testing.T) {
 				"vector vector desc [skipped]",
 				"Skipped because: OLLAMA_HOST is not set",
 				"configuration category first-result recall@8 all-groups@8",
-				"hybrid rules 1/1 (100%) 1/1 (100%)",
+				"hybrid rules 1/1 (100%) 1/1 (100%) 1/1 (100%)",
 				"hybrid interaction 1/2 (50%) 2/2 (100%) 1/2 (50%)",
-				"keyword rules 0/1 (0%) 0/1 (0%)",
+				"keyword rules 0/1 (0%) 0/1 (0%) 0/1 (0%)",
 				"keyword interaction 1/2 (50%) 1/2 (50%) 0/2 (0%)",
 				"vector (skipped)",
 				"# category group expected id hybrid keyword vector",
@@ -175,6 +203,7 @@ func TestWriteSetReport(t *testing.T) {
 				"expected e and f; first result no result",
 				"vector: skipped",
 			},
+			notWant: []string{"Nothing to run"},
 		},
 		{
 			name:    "no question",
@@ -184,16 +213,30 @@ func TestWriteSetReport(t *testing.T) {
 				"Retrieval on the eval set evals/x.txt: 0 questions (rules 0, interaction 0, refusal 0, campaign 0)",
 				"Run through the search: 0. Skipped:",
 				"refusal 0: they cite no chunk (cite: -), so there is nothing to find",
-				"keyword rules 0/0 (-) 0/0 (-)",
+				"Nothing to run: no question cites a chunk, so nothing was searched or embedded.",
+				"keyword rules 0/0 (-) 0/0 (-) 0/0 (-)",
 				"keyword interaction 0/0 (-) 0/0 (-) 0/0 (-)",
 				"keyword: 0",
 			},
+			notWant: []string{"Embedding model"},
+		},
+		{
+			name:    "refusals only",
+			all:     []evalset.Question{fakeSet[2]},
+			results: []result{{Config: config{Name: "hybrid", Desc: "hybrid desc", Ollama: true}, Outcomes: []outcome{}}},
+			want: []string{
+				"Run through the search: 0. Skipped:",
+				"refusal 1: they cite no chunk (cite: -), so there is nothing to find",
+				"Nothing to run: no question cites a chunk, so nothing was searched or embedded.",
+				"hybrid rules 0/0 (-) 0/0 (-) 0/0 (-)",
+			},
+			notWant: []string{"Embedding model"},
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var out bytes.Buffer
-			if err := writeSetReport(&out, header{File: "evals/x.txt", Model: "m", Top: 8}, tt.all, setScored(tt.all), tt.results); err != nil {
+			if err := writeSetReport(&out, header{File: "evals/x.txt", Model: tt.model, Top: 8}, tt.all, setScored(tt.all), tt.results); err != nil {
 				t.Fatal(err)
 			}
 			got := out.String()
@@ -208,6 +251,11 @@ func TestWriteSetReport(t *testing.T) {
 				}
 				if !found {
 					t.Errorf("report has no line %q:\n%s", want, got)
+				}
+			}
+			for _, s := range tt.notWant {
+				if strings.Contains(got, s) {
+					t.Errorf("report holds %q:\n%s", s, got)
 				}
 			}
 			for l := range strings.SplitSeq(got, "\n") {

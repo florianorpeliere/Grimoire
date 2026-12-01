@@ -86,9 +86,12 @@ func ollamaFailed(ctx context.Context, err error) bool {
 	return errors.As(err, &ee) && ctx.Err() == nil
 }
 
-// ollamaReached reports whether a configuration that needs Ollama ran.
+// ollamaReached reports whether a configuration that needs Ollama ran on at
+// least one question, so that a question was embedded.
 func ollamaReached(results []result) bool {
-	return slices.ContainsFunc(results, func(r result) bool { return r.Config.Ollama && r.Skipped == nil })
+	return slices.ContainsFunc(results, func(r result) bool {
+		return r.Config.Ollama && r.Skipped == nil && len(r.Outcomes) > 0
+	})
 }
 
 // runAll runs every question through every configuration. ollamaErr, when
