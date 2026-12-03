@@ -216,7 +216,7 @@ cite: playing-the-game.damage-and-healing.resistance-and-vulnerability
       rules-glossary.resistance
 
 22 rules
-Q: Can my character attack with a shortsword in one hand and a dagger in the
+Q: Can my wizard attack with a shortsword in one hand and a dagger in the
    other on the same turn?
 A: Yes. After attacking with a Light weapon as part of the Attack action, she
    can make one extra attack as a Bonus Action with a different Light weapon.
@@ -312,8 +312,8 @@ cite: rules-glossary.short-rest
 # Class and species features
 
 34 rules
-Q: Can a raging barbarian keep concentrating on a spell, and how long does a
-   Rage last?
+Q: Can a level 5 barbarian keep concentrating on a spell while raging, and how
+   long does her Rage last?
 A: No: while raging she can't maintain Concentration or cast spells. A Rage
    lasts until the end of her next turn and can be extended each turn by
    attacking an enemy, forcing an enemy to make a save, or using a Bonus
