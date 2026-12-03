@@ -4,7 +4,7 @@
 
 `eval-set.txt` is the step 2 eval set (issue #28): hand-written questions, each with the
 expected answer and the SRD chunks an answer must cite. It is filled in batches, one story per
-category; it holds no question yet, only format examples commented out. The retrieval smoke set
+category, and keeps its format examples commented out. The retrieval smoke set
 below is not part of it.
 
 | Category | Planned | What it tests |

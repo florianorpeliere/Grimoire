@@ -37,3 +37,336 @@
 #> Q: How does the Eldritch Knight fighter subclass work?
 #> A: The SRD does not say: the Eldritch Knight subclass is not in the SRD.
 #> cite: -
+
+# rules, first batch (issue #29): questions 1-40.
+
+# Spells
+
+1 rules
+Q: When can I cast Shield, and how much does it raise my AC?
+A: As a Reaction when you are hit by an attack roll or targeted by Magic
+   Missile. You get +5 to AC until the start of your next turn, which also
+   counts against the triggering attack, and Magic Missile deals you no damage.
+cite: spells.shield
+
+2 rules
+Q: If a rogue made invisible by the Invisibility spell attacks someone, does
+   the spell end?
+A: Yes. The spell ends right after the target makes an attack roll, deals
+   damage or casts a spell.
+cite: spells.invisibility
+
+3 rules
+Q: How long after a creature dies can Revivify still bring it back, and what
+   does it cost?
+A: The creature must have died within the last minute. The spell consumes a
+   diamond worth at least 300 GP, and the creature comes back with 1 Hit
+   Point. It can't undo death from old age or restore missing body parts.
+cite: spells.revivify
+
+4 rules
+Q: Does the Sleep spell work on elves? What about half-elves?
+A: Not on elves: creatures that don't sleep, such as elves, automatically
+   succeed on their saves against Sleep (an elf's Trance means magic can't put
+   it to sleep). The SRD does not say anything about half-elves.
+cite: spells.sleep character-origins.character-species.elf
+
+5 rules
+Q: Our cleric summoned a floating spectral weapon last turn. What does it cost
+   her to move it and attack with it again this turn?
+A: A Bonus Action: she moves it up to 20 feet and makes a melee spell attack
+   against a creature within 5 feet of it (1d8 + her spellcasting modifier
+   Force damage on a hit).
+cite: spells.spiritual-weapon
+
+6 rules
+Q: Our cleric casts Healing Word with her Bonus Action. Can she also cast
+   another spell that uses a spell slot with her action on the same turn?
+A: No. A creature can expend only one spell slot to cast a spell per turn, so
+   she can't cast a slot spell with both her action and her Bonus Action.
+cite: spells.casting-spells.casting-time
+
+# Conditions
+
+7 rules
+Q: What does being Frightened stop my character from doing?
+A: She can't willingly move closer to the source of her fear, and she has
+   Disadvantage on ability checks and attack rolls while that source is in
+   her line of sight.
+cite: rules-glossary.frightened
+
+8 rules
+Q: When a creature is Paralyzed, what happens if I hit it with a melee attack
+   from right next to it?
+A: Attack rolls against it have Advantage, and any hit from an attacker
+   within 5 feet of it is a Critical Hit.
+cite: rules-glossary.paralyzed
+
+9 rules
+Q: A basilisk turned our ranger to stone. Can monsters still hurt her, and
+   what happens to the gear she was carrying?
+A: Her nonmagical gear is turned to stone with her. She has Resistance to all
+   damage, attack rolls against her have Advantage, and she automatically
+   fails Strength and Dexterity saves. She is Incapacitated, her Speed is 0,
+   her weight is multiplied by ten and she stops aging.
+cite: rules-glossary.petrified
+
+10 rules
+Q: Can a Charmed character attack the creature that charmed them?
+A: No. They can't attack the charmer or target it with damaging abilities or
+   magical effects, and the charmer has Advantage on ability checks to
+   interact with them socially.
+cite: rules-glossary.charmed
+
+11 rules
+Q: A character can't hear anything for a minute. What does that change for
+   her ability checks?
+A: She is Deafened: she automatically fails any ability check that requires
+   hearing.
+cite: rules-glossary.deafened
+
+# Monsters
+
+12 rules
+Q: Our rogue walked into an almost invisible block of jelly and got swallowed
+   by it. What happens to her, and how does she get out?
+A: A Gelatinous Cube engulfed her: she is Restrained, suffocating, can't cast
+   spells with a Verbal component, moves with the cube and takes 3d6 Acid
+   damage at the start of each of its turns. She escapes with an action and a
+   DC 12 Strength (Athletics) check; a creature within 5 feet of the cube can
+   pull her out with an action and the same check, taking 3d6 Acid damage.
+cite: monsters-a-z.gelatinous-cube
+
+13 rules
+Q: Can a ghoul's claws paralyze an elf?
+A: No. The Claw's paralysis only affects creatures that are not Undead or
+   elves. Others make a DC 10 Constitution save or are Paralyzed until the end
+   of their next turn.
+cite: monsters-a-z.ghoul
+
+14 rules
+Q: A creature with long feelers keeps touching the fighter's chain mail and
+   the armor gets worse each time. What exactly happens, and can it be
+   repaired?
+A: It is a Rust Monster's Antennae, which work only on nonmagical metal: on a
+   failed DC 11 Dexterity save, the armor takes a -1 penalty to the AC it
+   gives (a weapon, -1 to its attack rolls). Armor is destroyed when the
+   penalty brings its AC down to 10 (a weapon when the penalty reaches -5). The Mending spell removes the penalty.
+cite: monsters-a-z.rust-monster
+
+15 rules
+Q: What are a vampire's weaknesses?
+A: It can't enter a residence without an occupant's invitation. It takes 20
+   Acid damage if it ends its turn in running water. It takes 20 Radiant damage
+   if it starts its turn in sunlight, and has Disadvantage on attack rolls and
+   ability checks while in sunlight. A piercing weapon driven into its heart
+   while it is Incapacitated in its resting place Paralyzes it until the
+   weapon is removed.
+cite: monsters-a-z.vampire
+
+16 rules
+Q: The boss monster gets to act right after my players' turns, not only on its
+   own turn. When exactly can it do that, and how many times?
+A: Those are Legendary Actions: one at a time, only right after another
+   creature's turn ends, and not while it is Incapacitated. Its stat block
+   gives the number of uses; each action spends one, and it regains them all
+   at the start of each of its turns.
+cite: monsters.parts-of-a-stat-block.legendary-actions
+
+# Combat
+
+17 rules
+Q: The rogue wants to distract the orc next to her so the barbarian has a
+   better chance to hit it. How does that work?
+A: She takes the Help action against an enemy within 5 feet of her: the next
+   attack roll by one of her allies against that enemy has Advantage. The
+   benefit expires at the start of her next turn.
+cite: rules-glossary.help-action
+
+18 rules
+Q: Can I Ready a spell, and what happens if my concentration breaks before the
+   trigger?
+A: Yes, if its casting time is an action. You cast it when you Ready it,
+   spending any resources, and hold it with Concentration until the start of
+   your next turn, releasing it with your Reaction. If Concentration breaks,
+   the spell is lost without effect.
+cite: rules-glossary.ready-action
+
+19 rules
+Q: Our archer has a goblin standing right next to him. Is there a penalty if
+   he shoots his bow?
+A: Yes, Disadvantage on the attack roll, as long as that enemy within 5 feet
+   can see him and isn't Incapacitated.
+cite: playing-the-game.combat.ranged-attacks
+
+20 rules
+Q: In underwater combat, which melee weapons can a character without a Swim
+   Speed use without a penalty?
+A: Only weapons that deal Piercing damage. Melee weapon attacks with any other
+   weapon have Disadvantage underwater for a creature without a Swim Speed.
+cite: playing-the-game.combat.underwater-combat
+
+21 rules
+Q: A monster already takes half damage from fire, and a spell gives it the
+   same protection a second time. Does it now take only a quarter of fire
+   damage?
+A: No. Several Resistances to the same damage type count as one, so the fire
+   damage is halved only once.
+cite: playing-the-game.damage-and-healing.resistance-and-vulnerability
+      rules-glossary.resistance
+
+22 rules
+Q: Can my character attack with a shortsword in one hand and a dagger in the
+   other on the same turn?
+A: Yes. After attacking with a Light weapon as part of the Attack action, she
+   can make one extra attack as a Bonus Action with a different Light weapon.
+   She doesn't add her ability modifier to that extra attack's damage unless
+   it is negative.
+cite: equipment.weapons.properties
+
+# Movement and environment hazards
+
+23 rules
+Q: We cross a room full of rubble that is also flooded knee-deep. How much
+   movement does that cost?
+A: It is Difficult Terrain: each foot of movement costs 1 extra foot. It
+   doesn't add up when several things make the same space difficult.
+cite: rules-glossary.difficult-terrain
+      playing-the-game.combat.movement-and-position
+
+24 rules
+Q: My character wants to scale a 20-foot wall during a fight. How much of her
+   movement does that use?
+A: Climbing costs 1 extra foot per foot, so 40 feet of movement, unless she
+   has a Climb Speed and uses it. The GM may ask for a DC 15 Strength
+   (Athletics) check on a slippery surface or one with few handholds.
+cite: rules-glossary.climbing
+
+25 rules
+Q: What does extreme cold do to characters travelling through it?
+A: At 0 degrees Fahrenheit or colder, an exposed creature makes a DC 10
+   Constitution save at the end of each hour or gains 1 Exhaustion level.
+   Creatures with Resistance or Immunity to Cold damage succeed
+   automatically.
+cite: gameplay-toolbox.environmental-effects.extreme-cold
+
+26 rules
+Q: The party walks into heavy fog. Can they see anything in it?
+A: No. Heavy fog makes the area Heavily Obscured: a creature has the Blinded
+   condition when trying to see something there.
+cite: playing-the-game.exploration.vision-and-light
+
+27 rules
+Q: My character's cloak has caught fire. How much damage does she take, and
+   how does she put it out?
+A: A burning creature takes 1d4 Fire damage at the start of each of its turns.
+   She can use an action to drop Prone and roll on the ground to put it out;
+   the fire also goes out if it is doused, submerged or suffocated.
+cite: rules-glossary.burning-hazard
+
+# Equipment
+
+28 rules
+Q: A fighter with Strength 13 puts on Plate Armor. What does that cost him?
+A: Plate Armor needs Strength 15, so his Speed drops by 10 feet. Plate Armor
+   also gives Disadvantage on Dexterity (Stealth) checks.
+cite: equipment.armor
+
+29 rules
+Q: We are ambushed at camp and the paladin's Chain Mail is off. How long does
+   it take him to put it on?
+A: Chain Mail is Heavy armor: 10 minutes to don (and 5 minutes to doff).
+cite: equipment.armor
+
+30 rules
+Q: What does a Healer's Kit do?
+A: It has ten uses. With a Utilize action, you spend one use to stabilize an
+   Unconscious creature at 0 Hit Points without a Wisdom (Medicine) check.
+cite: equipment.adventuring-gear.healers-kit
+
+31 rules
+Q: The thief scatters little spikes on the floor behind her as she flees. What
+   happens to the guards who run through them?
+A: Caltrops: a creature entering the 5-foot square for the first time on a
+   turn makes a DC 15 Dexterity save or takes 1 Piercing damage and has its
+   Speed reduced to 0 until the start of its next turn.
+cite: equipment.adventuring-gear.caltrops
+
+# Resting
+
+32 rules
+Q: Goblins attack our camp four hours into the night's sleep. Do we lose the
+   whole rest?
+A: Rolling Initiative stops the Long Rest, but after at least 1 hour of rest
+   the characters get the benefits of a Short Rest. They can also resume the
+   Long Rest right after the fight; it then takes 1 extra hour per
+   interruption.
+cite: rules-glossary.long-rest
+
+33 rules
+Q: What interrupts a Short Rest, and what do we get if it is interrupted?
+A: Rolling Initiative, casting a spell other than a cantrip, or taking any
+   damage. An interrupted Short Rest gives no benefit.
+cite: rules-glossary.short-rest
+
+# Class and species features
+
+34 rules
+Q: Can a raging barbarian keep concentrating on a spell, and how long does a
+   Rage last?
+A: No: while raging she can't maintain Concentration or cast spells. A Rage
+   lasts until the end of her next turn and can be extended each turn by
+   attacking an enemy, forcing an enemy to make a save, or using a Bonus
+   Action, up to 10 minutes. It ends early if she dons Heavy armor or is
+   Incapacitated.
+cite: classes.barbarian.barbarian-class-features
+
+35 rules
+Q: My rogue doesn't have Advantage on her attack, but the fighter is standing
+   right next to the goblin. Does she still get her extra damage dice?
+A: Yes, Sneak Attack applies without Advantage when an ally who isn't
+   Incapacitated is within 5 feet of the target and she doesn't have
+   Disadvantage. The attack must use a Finesse or Ranged weapon, and it works
+   once per turn.
+cite: classes.rogue.rogue-class-features
+
+36 rules
+Q: How much can a paladin heal with Lay On Hands, and can it cure poison?
+A: The pool holds 5 times the paladin level in Hit Points and refills on a
+   Long Rest; touching a creature as a Bonus Action restores Hit Points up to
+   the amount left in it. Spending 5 points from the pool removes the Poisoned condition
+   (those points restore no Hit Points).
+cite: classes.paladin.paladin-class-features
+
+37 rules
+Q: Our halfling rolled a 1 on her saving throw. Does her species let her do
+   anything about it?
+A: Yes. The halfling's Luck trait lets her reroll a 1 on the d20 of any D20
+   Test, and she must use the new roll.
+cite: character-origins.character-species.halfling
+
+# Other
+
+38 rules
+Q: If my attack has two reasons to get Advantage and one reason to get
+   Disadvantage, what do I roll?
+A: One d20. Advantage and Disadvantage cancel each other, whatever the number
+   of sources on each side.
+cite: playing-the-game.d20-tests.advantage-disadvantage
+      rules-glossary.advantage rules-glossary.disadvantage
+
+39 rules
+Q: How does Heroic Inspiration work, and can a player hold more than one?
+A: You spend it to reroll any die right after rolling it, and you must use the
+   new roll. You can never have more than one: if you gain it while you
+   already have it, you can give it to a player character who lacks it.
+cite: playing-the-game.d20-tests.advantage-disadvantage
+      rules-glossary.heroic-inspiration
+
+40 rules
+Q: The party found a strange ring. How can they learn what it does without
+   casting a spell?
+A: A character can focus on it during a Short Rest while touching it and
+   learns its properties at the end of the rest, but not any curse. Clues on
+   the item or experimenting with it can also give hints.
+cite: equipment.magic-items.identifying-a-magic-item
