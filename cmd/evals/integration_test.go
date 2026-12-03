@@ -150,6 +150,74 @@ func TestRetrievalDatabase(t *testing.T) {
 			}
 		})
 	}
+
+	// The eval set goes through the same run: unknown ids fail it before any
+	// search, a run reports per category, and without Ollama the keyword
+	// report is printed and the run fails.
+	set := writeSmoke(t, "1 rules\nQ: Fireball\nA: Fire.\ncite: spells.fireball\n\n"+
+		"2 interaction\nQ: my speed is 0 in a fireball\nA: Both.\ncite: rules-glossary.grappled\ncite: spells.fireball\n\n"+
+		"3 refusal\nQ: Eldritch Knight?\nA: The SRD does not say.\ncite: -\n")
+	t.Run("eval set, unknown ids", func(t *testing.T) {
+		fake.Reset()
+		var out bytes.Buffer
+		err := run(ctx, []string{"retrieval", "-eval-set", writeSmoke(t,
+			"1 interaction\nQ: Fireball and Mage Armor\nA: No.\ncite: spells.fireball\ncite: spells.mage-armor spells.nope\n")},
+			testEnv, &out, factory)
+		if want := "2 expected chunk id(s) are not stored chunks (check them against ingest srd -dry-run): spells.mage-armor, spells.nope"; err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("err = %v, want it to contain %q", err, want)
+		}
+		if out.Len() > 0 || len(fake.Texts()) > 0 {
+			t.Errorf("printed %q and embedded %q, want nothing", out.String(), fake.Texts())
+		}
+	})
+	t.Run("eval set, every configuration", func(t *testing.T) {
+		var out bytes.Buffer
+		if err := run(ctx, []string{"retrieval", "-eval-set", set}, testEnv, &out, factory); err != nil {
+			t.Fatalf("run: %v", err)
+		}
+		got := strings.Join(strings.Fields(out.String()), " ")
+		for _, want := range []string{"3 questions (rules 1, interaction 1, refusal 1, campaign 0)",
+			"Run through the search: 2.", "refusal 1: they cite no chunk", "Embedding model: fake-model",
+			"keyword rules 1/1 (100%) 1/1 (100%)", "hybrid-prefix-off interaction"} {
+			if !strings.Contains(got, want) {
+				t.Errorf("report has no %q:\n%s", want, out.String())
+			}
+		}
+		if strings.Contains(got, "skipped]") {
+			t.Errorf("report has a skipped configuration:\n%s", out.String())
+		}
+	})
+	t.Run("eval set, nothing to run", func(t *testing.T) {
+		fake.Reset()
+		var out bytes.Buffer
+		err := run(ctx, []string{"retrieval", "-eval-set", writeSmoke(t, "1 refusal\nQ: Eldritch Knight?\nA: The SRD does not say.\ncite: -\n")},
+			testEnv, &out, factory)
+		if err != nil {
+			t.Fatalf("run: %v", err)
+		}
+		got := out.String()
+		if !strings.Contains(got, "Nothing to run") || strings.Contains(got, "Embedding model") {
+			t.Errorf("report should say nothing ran and name no model:\n%s", got)
+		}
+		if texts := fake.Texts(); len(texts) > 0 {
+			t.Errorf("embedded %q, want nothing", texts)
+		}
+	})
+	t.Run("eval set, Ollama unreachable", func(t *testing.T) {
+		down := &embedtest.Fake{ModelName: "fake-model", Dim: 1024, Err: errRefused}
+		var out bytes.Buffer
+		err := run(ctx, []string{"retrieval", "-eval-set", set}, testEnv, &out,
+			func(func(string) string) (embed.Embedder, error) { return down, nil })
+		if err == nil || !strings.Contains(err.Error(), "cannot use the Ollama server at OLLAMA_HOST") || !errors.Is(err, errRefused) {
+			t.Fatalf("err = %v, want the Ollama server named and %v", err, errRefused)
+		}
+		got := strings.Join(strings.Fields(out.String()), " ")
+		for _, want := range []string{"keyword rules 1/1 (100%)", "hybrid (skipped)", "vector (skipped)"} {
+			if !strings.Contains(got, want) {
+				t.Errorf("report has no %q:\n%s", want, out.String())
+			}
+		}
+	})
 }
 
 // TestCheckDatabase runs the check subcommand against the test database, from

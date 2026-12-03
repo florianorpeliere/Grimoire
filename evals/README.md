@@ -48,6 +48,46 @@ cited. The SRD Markdown is not committed, so the test `TestEvalSetIDsInChunkerOu
 `cmd/evals` also checks them against the chunker output when it has been downloaded
 (`scripts/srd-download.sh`), and is skipped otherwise.
 
+### Measure retrieval on it
+
+The eval set goes through the same retrieval measurement as the
+[smoke set](#retrieval-smoke-set) (issue #36): no answer is generated, no text-generation API is
+called, so it is free and local. With the SRD ingested and embedded (`make srd`) and
+`DATABASE_URL` and `OLLAMA_HOST` set:
+
+```sh
+make eval-retrieval-set    # or: go run ./cmd/evals retrieval -eval-set [file]
+```
+
+Every question that cites chunks (`rules` and `interaction`) runs through the four configurations
+of the smoke set (`hybrid`, `keyword`, `vector`, `hybrid-prefix-off`), keeping the top 8. `refusal`
+questions cite no chunk (`cite: -`), so there is nothing to find: they are reported as skipped,
+with their count. `campaign` is reported as skipped too: it is reserved until step 4.
+
+The scores extend the smoke set's to citation groups. The expected ids of a question are all the
+ids of all its groups:
+
+- **first-result**: the first result is an expected id, of any group;
+- **recall@8**: an expected id, of any group, is in the top 8 (a hit);
+- **all-groups@8**: an id of every citation group is in the top 8, so the top 8 hold every
+  passage a correct citation needs (`Question.Covered`). It is given for every category: a
+  `rules` record can have several groups too, and recall@8 counts it as a hit even when one of
+  the passages it needs is missing. For a question with one group it is the same as recall@8.
+
+They are given per configuration and category, as counts and shares (`0/0 (-)` for a category
+with no question yet). Then come the rank of each expected id per question and configuration,
+with its group (its `cite:` line), and the misses (no expected id in the top 8) of each
+configuration with their first result.
+
+When no question cites a chunk (an empty set, or refusals only), the report says that nothing was
+run: nothing is searched or embedded, so no embedding model is named.
+
+The scoring code is the smoke set's; only the report differs. Errors are the same as for the smoke
+set: a malformed record (reported as by `make eval-check`), an expected id that is not a stored
+chunk (all listed, before any search), the database unreachable or not ingested, or Ollama not
+configured, unreachable or failing; in that last case the keyword report is printed, then the run
+exits 1. There is no target and no threshold: a low score never fails the run.
+
 ### File format
 
 A UTF-8 text file (a byte order mark is ignored), editable in any text editor. One record per

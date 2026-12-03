@@ -45,6 +45,15 @@ func score(expected, got []string, top int) outcome {
 	return o
 }
 
+// probe is a question as the runner searches and scores it: its number, the
+// text searched and its expected ids, any one of which is a hit. Both sets are turned
+// into probes: the smoke set (smokeProbes) and the eval set (setProbes).
+type probe struct {
+	Num      int
+	Text     string
+	Expected []string
+}
+
 // result is the run of one configuration over every question.
 type result struct {
 	Config   config
@@ -77,9 +86,12 @@ func ollamaFailed(ctx context.Context, err error) bool {
 	return errors.As(err, &ee) && ctx.Err() == nil
 }
 
-// ollamaReached reports whether a configuration that needs Ollama ran.
+// ollamaReached reports whether a configuration that needs Ollama ran on at
+// least one question, so that a question was embedded.
 func ollamaReached(results []result) bool {
-	return slices.ContainsFunc(results, func(r result) bool { return r.Config.Ollama && r.Skipped == nil })
+	return slices.ContainsFunc(results, func(r result) bool {
+		return r.Config.Ollama && r.Skipped == nil && len(r.Outcomes) > 0
+	})
 }
 
 // runAll runs every question through every configuration. ollamaErr, when
@@ -87,14 +99,14 @@ func ollamaReached(results []result) bool {
 // are skipped. An Ollama configuration whose embedding fails (see
 // ollamaFailed) is skipped too, with the ones after it (see skipped). Any
 // other search error stops the run.
-func runAll(ctx context.Context, qs []question, cfgs []config, top int, ollamaErr error) ([]result, error) {
+func runAll(ctx context.Context, ps []probe, cfgs []config, top int, ollamaErr error) ([]result, error) {
 	results := make([]result, 0, len(cfgs))
 	for _, c := range cfgs {
 		if c.Ollama && ollamaErr != nil {
 			results = append(results, result{Config: c, Skipped: ollamaErr})
 			continue
 		}
-		outs, err := runConfig(ctx, qs, c, top)
+		outs, err := runConfig(ctx, ps, c, top)
 		if err != nil {
 			if c.Ollama && ollamaFailed(ctx, err) {
 				ollamaErr = err
@@ -118,16 +130,31 @@ func skipped(results []result) error {
 	return nil
 }
 
-func runConfig(ctx context.Context, qs []question, c config, top int) ([]outcome, error) {
-	outs := make([]outcome, len(qs))
-	for i, q := range qs {
-		got, err := c.Search(ctx, q.Text)
+func runConfig(ctx context.Context, ps []probe, c config, top int) ([]outcome, error) {
+	outs := make([]outcome, len(ps))
+	for i, p := range ps {
+		got, err := c.Search(ctx, p.Text)
 		if err != nil {
-			return nil, fmt.Errorf("question %d: %w", q.Num, err)
+			return nil, fmt.Errorf("question %d: %w", p.Num, err)
 		}
-		outs[i] = score(q.Expected, got, top)
+		outs[i] = score(p.Expected, got, top)
 	}
 	return outs, nil
+}
+
+// unknownIDs returns the expected ids that are not in known, sorted, each
+// once.
+func unknownIDs(ps []probe, known map[string]bool) []string {
+	var out []string
+	for _, p := range ps {
+		for _, id := range p.Expected {
+			if !known[id] && !slices.Contains(out, id) {
+				out = append(out, id)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
 }
 
 // tally counts the questions of one slice of the set.
@@ -138,25 +165,31 @@ type tally struct {
 	Hit   int // an expected id is in the top results
 }
 
+// count tallies the outcomes i for which keep(i) is true.
+func count(label string, outs []outcome, keep func(i int) bool) tally {
+	t := tally{Label: label}
+	for i, o := range outs {
+		if !keep(i) {
+			continue
+		}
+		t.N++
+		if o.first() {
+			t.First++
+		}
+		if o.hit() {
+			t.Hit++
+		}
+	}
+	return t
+}
+
 // tallies returns, for one configuration, a tally per group and, for the
-// named group, per query type, in report order.
+// named group, per query type, in report order. A slice without questions
+// is left out.
 func tallies(qs []question, outs []outcome) []tally {
 	var ts []tally
 	add := func(label string, keep func(question) bool) {
-		t := tally{Label: label}
-		for i, q := range qs {
-			if !keep(q) {
-				continue
-			}
-			t.N++
-			if outs[i].first() {
-				t.First++
-			}
-			if outs[i].hit() {
-				t.Hit++
-			}
-		}
-		if t.N > 0 {
+		if t := count(label, outs, func(i int) bool { return keep(qs[i]) }); t.N > 0 {
 			ts = append(ts, t)
 		}
 	}
@@ -171,14 +204,17 @@ func tallies(qs []question, outs []outcome) []tally {
 	return ts
 }
 
-// share formats n of total with its percentage.
+// share formats n of total with its percentage, "-" when total is 0.
 func share(n, total int) string {
+	if total == 0 {
+		return fmt.Sprintf("%d/%d (-)", n, total)
+	}
 	return fmt.Sprintf("%d/%d (%.0f%%)", n, total, 100*float64(n)/float64(total))
 }
 
 // header describes the run, above the report.
 type header struct {
-	File  string // the smoke set file, as given on the command line
+	File  string // the question file, as given on the command line
 	Model string // embedding model, "" when Ollama was not used
 	Top   int
 }
@@ -200,23 +236,11 @@ func writeReport(w io.Writer, h header, qs []question, results []result) error {
 	if h.Model != "" {
 		fmt.Fprintf(&b, "Embedding model: %s\n", h.Model)
 	}
-	b.WriteString("\nConfigurations:\n")
-	tw := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
-	for _, r := range results {
-		desc := r.Config.Desc
-		if r.Skipped != nil {
-			desc += " [skipped]"
-		}
-		fmt.Fprintf(tw, "  %s\t%s\n", r.Config.Name, desc)
-	}
-	tw.Flush()
-	if err := skipped(results); err != nil {
-		fmt.Fprintf(&b, "Skipped because: %v\n", err)
-	}
+	writeConfigs(&b, results)
 
 	recall := fmt.Sprintf("recall@%d", h.Top)
 	b.WriteString("\nSummary (first-result: the first result is an expected id; " + recall + ": a hit in the top " + fmt.Sprint(h.Top) + ")\n")
-	tw = tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(&b, 0, 0, 2, ' ', 0)
 	fmt.Fprintf(tw, "configuration\tgroup\tfirst-result\t%s\n", recall)
 	for _, r := range results {
 		if r.Skipped != nil {
@@ -250,10 +274,30 @@ func writeReport(w io.Writer, h header, qs []question, results []result) error {
 	}
 	tw.Flush()
 
-	fmt.Fprintf(&b, "\nMisses (no expected id in the top %d), per configuration\n", h.Top)
+	writeMisses(&b, h.Top, results, func(i int) missed {
+		q := qs[i]
+		return missed{Num: q.Num, Label: groupLabel(q), Text: q.Text, Expected: strings.Join(q.Expected, " or ")}
+	})
+	_, err := io.WriteString(w, b.String())
+	return err
+}
+
+// missed describes a question in the misses of the report.
+type missed struct {
+	Num      int
+	Label    string // group or category
+	Text     string
+	Expected string
+}
+
+// writeMisses prints, per configuration, the questions with no expected id
+// in the top results and their first result. describe(i) describes question
+// i.
+func writeMisses(b *strings.Builder, top int, results []result, describe func(i int) missed) {
+	fmt.Fprintf(b, "\nMisses (no expected id in the top %d), per configuration\n", top)
 	for _, r := range results {
 		if r.Skipped != nil {
-			fmt.Fprintf(&b, "%s: skipped\n", r.Config.Name)
+			fmt.Fprintf(b, "%s: skipped\n", r.Config.Name)
 			continue
 		}
 		var misses []int
@@ -262,19 +306,34 @@ func writeReport(w io.Writer, h header, qs []question, results []result) error {
 				misses = append(misses, i)
 			}
 		}
-		fmt.Fprintf(&b, "%s: %d\n", r.Config.Name, len(misses))
+		fmt.Fprintf(b, "%s: %d\n", r.Config.Name, len(misses))
 		for _, i := range misses {
-			q := qs[i]
+			q := describe(i)
 			first := "no result"
 			if top := r.Outcomes[i].Top; len(top) > 0 {
 				first = top[0]
 			}
-			fmt.Fprintf(&b, "  %d. [%s] %s\n     expected %s; first result %s\n",
-				q.Num, groupLabel(q), q.Text, strings.Join(q.Expected, " or "), first)
+			fmt.Fprintf(b, "  %d. [%s] %s\n     expected %s; first result %s\n", q.Num, q.Label, q.Text, q.Expected, first)
 		}
 	}
-	_, err := io.WriteString(w, b.String())
-	return err
+}
+
+// writeConfigs prints the configurations of the run, and why some were
+// skipped.
+func writeConfigs(b *strings.Builder, results []result) {
+	b.WriteString("\nConfigurations:\n")
+	tw := tabwriter.NewWriter(b, 0, 0, 2, ' ', 0)
+	for _, r := range results {
+		desc := r.Config.Desc
+		if r.Skipped != nil {
+			desc += " [skipped]"
+		}
+		fmt.Fprintf(tw, "  %s\t%s\n", r.Config.Name, desc)
+	}
+	tw.Flush()
+	if err := skipped(results); err != nil {
+		fmt.Fprintf(b, "Skipped because: %v\n", err)
+	}
 }
 
 // rankText shows the rank of expected id j of question i under r.

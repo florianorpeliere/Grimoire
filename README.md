@@ -179,8 +179,9 @@ go run ./cmd/ask -h      # all flags, and the JSON fields
 `make eval-retrieval` runs the 39 questions of `evals/retrieval-smoke.txt` through the hybrid,
 keyword-only and vector-only searches (and hybrid with the prefix off), with `DATABASE_URL` and
 `OLLAMA_HOST` set, and prints first-result and recall@8 per group, the rank of each expected
-chunk and the misses. It measures only: a low score never fails it. See
-[evals/README.md](evals/README.md) for the file format and the report.
+chunk and the misses. It measures only: a low score never fails it. `make eval-retrieval-set`
+runs the same measurement on the eval set, per category. See
+[evals/README.md](evals/README.md) for the file formats and the reports.
 
 ## Build and test
 

@@ -108,6 +108,7 @@ func TestShare(t *testing.T) {
 		{11, 20, "11/20 (55%)"},
 		{2, 3, "2/3 (67%)"},
 		{8, 8, "8/8 (100%)"},
+		{0, 0, "0/0 (-)"},
 	}
 	for _, tt := range tests {
 		if got := share(tt.n, tt.total); got != tt.want {
@@ -250,7 +251,7 @@ func TestRunAll(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			results, err := runAll(ctx, fakeQuestions, tt.cfgs(t), 8, tt.ollamaErr)
+			results, err := runAll(ctx, smokeProbes(fakeQuestions), tt.cfgs(t), 8, tt.ollamaErr)
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 					t.Fatalf("err = %v, want it to contain %q", err, tt.wantErr)
@@ -288,7 +289,7 @@ func TestWriteReport(t *testing.T) {
 		{Name: "keyword", Desc: "keyword desc",
 			Search: answers(map[string][]string{"q1": {"z", "a"}, "q2": {"b"}})},
 	}
-	results, err := runAll(ctx, fakeQuestions, cfgs, 8, nil)
+	results, err := runAll(ctx, smokeProbes(fakeQuestions), cfgs, 8, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -340,5 +341,30 @@ func TestWriteReport(t *testing.T) {
 		if !found {
 			t.Errorf("report has no line %q:\n%s", want, got)
 		}
+	}
+}
+
+func TestOllamaReached(t *testing.T) {
+	ran := func(ollama bool, n int) result {
+		return result{Config: config{Name: "c", Ollama: ollama}, Outcomes: make([]outcome, n)}
+	}
+	tests := []struct {
+		name    string
+		results []result
+		want    bool
+	}{
+		{name: "an Ollama configuration ran on questions", results: []result{ran(false, 2), ran(true, 2)}, want: true},
+		{name: "only keyword ran", results: []result{ran(false, 2)}},
+		{name: "Ollama configuration skipped", results: []result{ran(false, 2),
+			{Config: config{Name: "hybrid", Ollama: true}, Skipped: errRefused}}},
+		{name: "no question: nothing embedded", results: []result{ran(false, 0), ran(true, 0)}},
+		{name: "no result", results: nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := ollamaReached(tt.results); got != tt.want {
+				t.Errorf("ollamaReached = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }
