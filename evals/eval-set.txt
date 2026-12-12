@@ -370,3 +370,318 @@ A: A character can focus on it during a Short Rest while touching it and
    learns its properties at the end of the rest, but not any curse. Clues on
    the item or experimenting with it can also give hints.
 cite: equipment.magic-items.identifying-a-magic-item
+
+# rules, second batch (issue #29): questions 41-80.
+
+# Spells
+
+41 rules
+Q: Can Dispel Magic end a level 5 spell if I cast it with a level 3 slot?
+A: Not automatically. You make an ability check with your spellcasting
+   ability against DC 15 (10 + the spell's level); on a success the spell
+   ends. Cast with a level 5 or higher slot, it would end automatically.
+cite: spells.dispel-magic
+
+42 rules
+Q: Our wizard loses concentration on the spell that doubled the fighter's
+   speed and gave him an extra action each turn. What happens to the fighter?
+A: When Haste ends, he is Incapacitated and his Speed is 0 until the end of
+   his next turn.
+cite: spells.haste
+
+43 rules
+Q: The enemy sorcerer casts Darkness on the room. Can our dwarf see in it
+   with her darkvision, and will a torch light it up?
+A: No to both: Darkvision can't see through that magical Darkness, and
+   nonmagical light can't illuminate it.
+cite: spells.darkness
+
+44 rules
+Q: Our wizard turned the wounded fighter into a brown bear with Polymorph.
+   What happens when the bear's hit points run out?
+A: The bear's Hit Points are Temporary Hit Points. When none are left, the
+   spell ends early, and he is back with the Hit Points he kept.
+cite: spells.polymorph
+
+45 rules
+Q: Our cleric has Detect Magic prepared. If she casts it as a ritual, does it
+   use a spell slot, and how long does it take?
+A: It uses no spell slot, and it takes 10 minutes longer than its normal
+   casting time.
+cite: rules-glossary.ritual spells.casting-spells.spell-level
+
+# Conditions
+
+46 rules
+Q: Our fighter falls Unconscious while holding his greatsword. Does he keep
+   it in hand, and is he standing when he comes to?
+A: No. He drops whatever he is holding and is Prone, and he stays Prone when
+   the condition ends.
+cite: rules-glossary.unconscious
+
+47 rules
+Q: What does being Stunned do to a creature's saving throws, and to attacks
+   against it?
+A: It automatically fails Strength and Dexterity saving throws, and attack
+   rolls against it have Advantage. It is also Incapacitated.
+cite: rules-glossary.stunned
+
+48 rules
+Q: Our cleric is concentrating on Bless when a monster leaves her
+   Incapacitated. Does the spell keep going?
+A: No. Being Incapacitated breaks Concentration, so Bless ends.
+cite: rules-glossary.incapacitated rules-glossary.concentration
+
+49 rules
+Q: Our rogue is Invisible. Can the enemy mage target her with a spell that
+   needs a target he can see?
+A: No, unless he can somehow see her: an Invisible creature isn't affected
+   by effects that require their target to be seen.
+cite: rules-glossary.invisible
+
+# Monsters
+
+50 rules
+Q: Every time we cut off one of the swamp beast's heads, two more grow back.
+   How do we stop it?
+A: It is a Hydra: at the end of its turn it grows two heads for each head
+   that died since its last turn, unless it has taken Fire damage since then.
+   Dealing Fire damage to it stops the regrowth.
+cite: monsters-a-z.hydra
+
+51 rules
+Q: Our fighter failed his save against the medusa's gaze. Is he turned to
+   stone right away?
+A: No. On a first failed Constitution save he is Restrained, and he repeats
+   the save at the end of his next turn: a success ends the effect, a second
+   failure turns him Petrified.
+cite: monsters-a-z.medusa
+
+52 rules
+Q: A dark, shapeless undead keeps touching our fighter, and he gets weaker
+   with every hit. What is happening, and how bad can it get?
+A: A Shadow's Draining Swipe: each hit deals Necrotic damage and lowers his
+   Strength score by 1d4. If his Strength reaches 0, he dies, and a Humanoid
+   slain this way rises as a new Shadow 1d4 hours later.
+cite: monsters-a-z.shadow
+
+53 rules
+Q: A monster's ability is marked Recharge 5-6, and it used it last round.
+   When can it use it again?
+A: At the start of each of its turns it rolls 1d6 and regains the use on a
+   5 or 6. It also regains it when it finishes a Short or Long Rest.
+cite: monsters.parts-of-a-stat-block.limited-usage
+
+# Combat
+
+54 rules
+Q: Our cleric has 8 temporary hit points left, and another effect gives her
+   5 more. How many does she have now?
+A: Temporary Hit Points don't stack: she keeps either the 8 or the 5, her
+   choice, not 13.
+cite: playing-the-game.damage-and-healing.temporary-hit-points
+
+55 rules
+Q: Our wizard has a 14 Hit Point maximum and 4 Hit Points left when an ogre
+   hits her for 20 damage. Is she dying or dead?
+A: Dead. The damage drops her to 0 with 16 left over, which equals or exceeds
+   her Hit Point maximum, so she dies instantly.
+cite: playing-the-game.damage-and-healing.dropping-to-0-hit-points
+
+56 rules
+Q: My fighter rides his horse into battle. When does the horse act, and what
+   can it do?
+A: A horse trained to accept a rider is a controlled mount: its Initiative
+   changes to match his, it moves on his turn as he directs, and its only
+   action options are Dash, Disengage and Dodge.
+cite: playing-the-game.combat.mounted-combat
+
+57 rules
+Q: Our cleric wants to push the cultist next to her into the pit instead of
+   hitting him. How does she do that?
+A: An Unarmed Strike with the Shove option, on a target within 5 feet and no
+   more than one size larger: it makes a Strength or Dexterity save (its
+   choice) against DC 8 + her Strength modifier + Proficiency Bonus, and on a
+   failure she pushes it 5 feet away (or knocks it Prone).
+cite: rules-glossary.unarmed-strike
+
+58 rules
+Q: In a tavern brawl, our bard smashes a bottle over a thug's head. How do I
+   resolve that attack?
+A: The bottle is an improvised weapon: no Proficiency Bonus on the attack
+   roll, and 1d4 damage of a type the GM chooses. If it resembles a real
+   weapon, the GM may use that weapon's rules instead.
+cite: rules-glossary.improvised-weapons
+
+# Movement and environment hazards
+
+59 rules
+Q: The party wants to travel for 10 hours today instead of 8. What risk do
+   they run?
+A: At the end of each hour beyond 8, each character makes a Constitution save
+   or gains 1 Exhaustion level. The DC is 10 + 1 per hour past 8: DC 11 after
+   the 9th hour, DC 12 after the 10th.
+cite: gameplay-toolbox.travel-pace.extended-travel
+
+60 rules
+Q: Our fighter, Constitution 14, falls through the ice into a freezing lake.
+   How long before the cold water starts to harm him?
+A: 14 minutes (his Constitution score). After that, each extra minute needs
+   a DC 10 Constitution save or he gains 1 Exhaustion level.
+cite: gameplay-toolbox.environmental-effects.frigid-water
+
+61 rules
+Q: The party is lost in the desert and rationing water. How much does each
+   Medium character need per day, and what happens if they drink less?
+A: 1 gallon a day. A creature that drinks less than half of it gains 1
+   Exhaustion level at the end of the day, and that Exhaustion can't be
+   removed until it drinks a full day's water.
+cite: rules-glossary.dehydration-hazard
+
+62 rules
+Q: My character has a +3 Strength modifier. How high can she jump straight
+   up, with and without a run-up?
+A: 6 feet (3 + her Strength modifier) if she moves at least 10 feet on foot
+   right before; half that, 3 feet, standing. Each foot of the jump costs a
+   foot of movement.
+cite: rules-glossary.high-jump
+
+# Equipment
+
+63 rules
+Q: In combat, what does it cost my character to drink a Potion of Healing,
+   and can she give one to an unconscious ally instead?
+A: A Bonus Action, either to drink it or to administer it to another
+   creature within 5 feet.
+cite: equipment.adventuring-gear.potion-of-healing
+      magic-items.magic-item-categories.potions
+
+64 rules
+Q: A bandit throws a Net over our fighter. How does he get free?
+A: He is Restrained until he escapes: he or a creature within 5 feet of him
+   takes an action to make a DC 10 Strength (Athletics) check. Destroying the
+   Net (AC 10, 5 HP) also frees him.
+cite: equipment.adventuring-gear.net
+
+65 rules
+Q: Our cleric found a Spell Scroll of a level 1 spell. What does she need to
+   cast it, and does she need the spell's material components?
+A: The spell must be on her spell list. She casts it with its normal casting
+   time and needs no Material components; the scroll is used up afterwards.
+cite: magic-items.spell-scroll equipment.adventuring-gear.spell-scroll
+
+66 rules
+Q: We put Manacles on a captured cultist. How can he get out of them?
+A: With an action and a DC 20 Dexterity (Sleight of Hand) check to slip
+   free, or a DC 25 Strength (Athletics) check to burst them. Without the
+   key, picking the lock takes Thieves' Tools and a DC 15 Dexterity (Sleight
+   of Hand) check.
+cite: equipment.adventuring-gear.manacles
+
+# Resting
+
+67 rules
+Q: During a Short Rest, how does a character get Hit Points back?
+A: By spending Hit Point Dice: for each die, roll it and add the Constitution
+   modifier, regaining at least 1 Hit Point. They can decide to spend another
+   die after each roll.
+cite: rules-glossary.short-rest
+
+68 rules
+Q: We finished a Long Rest this morning. Can we take another one this
+   afternoon?
+A: No. After finishing a Long Rest, you must wait at least 16 hours before
+   starting another one.
+cite: rules-glossary.long-rest
+
+69 rules
+Q: Our fighter is at 0 Hit Points. Can he take a Long Rest to recover?
+A: No. A creature needs at least 1 Hit Point to start a Long Rest.
+cite: rules-glossary.long-rest
+
+70 rules
+Q: The party takes turns keeping watch during the night. How long can each
+   character stay on watch and still get the full benefit of resting?
+A: The Long Rest lasts at least 8 hours: each character must sleep at least 6
+   hours and spend no more than 2 hours on light activity such as standing
+   watch.
+cite: rules-glossary.long-rest
+
+71 rules
+Q: My character has 3 levels of Exhaustion. How many Long Rests does it take
+   to get rid of them?
+A: Three. Each finished Long Rest removes 1 Exhaustion level, and the
+   condition ends at level 0.
+cite: rules-glossary.exhaustion rules-glossary.long-rest
+
+# Class and species features
+
+72 rules
+Q: A hit drops our orc rogue to 0 Hit Points. Does her species let her stay
+   on her feet?
+A: Yes, once: with Relentless Endurance she drops to 1 Hit Point instead,
+   unless she is killed outright. She can use it again only after a Long
+   Rest.
+cite: character-origins.character-species.orc
+
+73 rules
+Q: My level 5 fighter used Action Surge in the first fight of the day. Can he
+   use it again in the next fight, and what can he do with it?
+A: Only after a Short or Long Rest. It gives one additional action on his
+   turn, which can be anything but the Magic action.
+cite: classes.fighter.fighter-class-features
+
+74 rules
+Q: Our level 5 wizard has used most of her spell slots. Can she get any back
+   without a Long Rest?
+A: Yes, once per Long Rest (Arcane Recovery): when she finishes a Short Rest,
+   she recovers expended slots with a combined level of up to 3 (half her
+   Wizard level, rounded up), none of level 6 or higher.
+cite: classes.wizard.wizard-class-features
+
+75 rules
+Q: Our dwarf wants to sense creatures moving around her in a stone cave. Can
+   she?
+A: Yes (Stonecunning): as a Bonus Action she gains Tremorsense out to 60 feet
+   for 10 minutes, while on or touching stone. She can do it a number of
+   times equal to her Proficiency Bonus per Long Rest.
+cite: character-origins.character-species.dwarf
+
+# Other
+
+76 rules
+Q: My character has a +5 bonus to Wisdom (Perception) checks and Advantage on
+   them. What is her Passive Perception?
+A: 20: 10 + her +5 bonus, plus 5 for Advantage.
+cite: rules-glossary.passive-perception
+
+77 rules
+Q: Two effects trigger at the start of my character's turn. Who decides which
+   one happens first?
+A: The player whose turn it is: when things happen at the same time on a
+   turn, the person whose turn it is chooses their order.
+cite: rules-glossary.simultaneous-effects
+
+78 rules
+Q: My barbarian wants to take her next level in druid. What ability scores
+   does she need?
+A: At least 13 in Strength (the Barbarian's primary ability) and 13 in
+   Wisdom (the Druid's).
+cite: character-creation.multiclassing.prerequisites
+
+79 rules
+Q: The party wants to smash through a wooden door. What AC do I give it, and
+   can any type of damage hurt it?
+A: AC 15 for wood. Objects have Immunity to Poison and Psychic damage, and
+   the GM may decide other damage types work better or worse (Bludgeoning is
+   good for smashing).
+cite: rules-glossary.breaking-objects
+
+80 rules
+Q: The players try to talk a reluctant ogre into letting them cross its
+   bridge. What roll do they make, and against what DC?
+A: The Influence action: the ogre is hesitant, so a player makes an ability
+   check chosen by the GM (such as Charisma (Persuasion)) against DC 15 or
+   the ogre's Intelligence score, whichever is higher. After a failure, they
+   must wait 24 hours before urging it the same way again.
+cite: rules-glossary.influence-action
