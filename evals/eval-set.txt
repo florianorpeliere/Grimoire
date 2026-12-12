@@ -689,3 +689,416 @@ A: The Influence action: the ogre is hesitant, so a player makes an ability
    must wait 24 hours (or a duration set by the GM) before urging it the
    same way again.
 cite: rules-glossary.influence-action
+
+# interaction (issue #30): questions 81-120. Each needs two or more passages:
+# one cite line per passage.
+
+# Conditions during spells and effects
+
+81 interaction
+Q: Our wizard's spell put a guard to sleep. Our fighter walks up and hits it
+   with his longsword. What happens?
+A: Attacks against the Unconscious guard have Advantage, and a hit from within
+   5 feet is a Critical Hit. Taking damage ends the Sleep spell on the guard,
+   so it wakes up, but it stays Prone.
+cite: spells.sleep
+cite: rules-glossary.unconscious
+
+82 interaction
+Q: The enemy mage turned Invisible. Our bard casts Faerie Fire where we think
+   he is, and he fails the save. What does that change?
+A: He is outlined in light and can't benefit from the Invisible condition, so
+   attacks against him lose their Disadvantage and his attacks lose their
+   Advantage. Attack rolls against him have Advantage if the attacker can see
+   him.
+cite: spells.faerie-fire
+cite: rules-glossary.invisible
+
+83 interaction
+Q: Our level 3 barbarian is raging when an enemy's Hold Person paralyzes her.
+   Does her Rage keep going?
+A: No. The Paralyzed condition includes Incapacitated, and her Rage ends early
+   when she is Incapacitated.
+cite: classes.barbarian.barbarian-class-features
+cite: rules-glossary.paralyzed
+
+84 interaction
+Q: Our level 3 rogue stabs a bandit paralyzed by Hold Person with her
+   shortsword from right next to it, and hits. What damage dice does she
+   roll?
+A: Attacks against a Paralyzed creature have Advantage, so Sneak Attack
+   applies, and a hit from within 5 feet is a Critical Hit, so every damage
+   die is rolled twice: 2d6 for the shortsword and 4d6 of Sneak Attack (2d6
+   doubled), plus her modifier once.
+cite: rules-glossary.paralyzed
+cite: playing-the-game.damage-and-healing.critical-hits
+      rules-glossary.critical-hit
+cite: classes.rogue.rogue-class-features
+
+85 interaction
+Q: Our wizard cast Fly on our level 5 fighter. He is 40 feet up when an
+   enemy's Hold Person paralyzes him. Does he fall?
+A: No. A flying creature that is Incapacitated (Paralyzed includes it) falls
+   unless it can hover, and Fly lets him hover. He stays aloft as long as the
+   wizard keeps her Concentration on Fly.
+cite: rules-glossary.flying
+cite: spells.fly
+cite: rules-glossary.paralyzed
+
+86 interaction
+Q: Our cleric orders a harpy flying 30 feet above us to grovel with Command.
+   What happens if it fails the save?
+A: On its next turn it has the Prone condition and ends its turn. A Prone
+   flier falls unless it can hover, and the harpy has a Fly Speed but no
+   hover, so it falls 30 feet, takes 3d6 Bludgeoning damage and lands Prone.
+cite: spells.command
+cite: rules-glossary.flying
+cite: rules-glossary.falling-hazard
+cite: monsters-a-z.harpy
+
+87 interaction
+Q: Three cultists are stuck in our level 3 wizard's Web. She then hits them
+   with Burning Hands. How does that play out?
+A: Being Restrained gives them Disadvantage on the Dexterity save against
+   Burning Hands (3d6 Fire, half on a success). The webs are flammable: each
+   5-foot Cube touched by the fire burns away in 1 round, dealing 2d4 Fire
+   damage to a creature that starts its turn in the fire.
+cite: rules-glossary.restrained
+cite: spells.web
+cite: spells.burning-hands
+
+88 interaction
+Q: Our level 3 wizard is inside an enemy's Silence spell. Can she Misty Step
+   out of it?
+A: No. Misty Step has a Verbal component, and casting a spell with a Verbal
+   component is impossible inside Silence. She has to leave the area first.
+cite: spells.silence spells.casting-spells.components
+cite: spells.misty-step
+
+89 interaction
+Q: Our cleric cast Silence on the enemy spellcaster. Can he still use
+   Counterspell against our wizard's next spell?
+A: Yes. Counterspell has only a Somatic component, and Silence only blocks
+   spells with a Verbal component. If he sees our wizard casting within 60
+   feet, she makes a Constitution save, and on a failure her spell is lost
+   (but not the spell slot).
+cite: spells.counterspell
+cite: spells.silence spells.casting-spells.components
+
+# Reactions, opportunity attacks and movement
+
+90 interaction
+Q: Our wizard is next to a bandit. If she hits it with Shocking Grasp, can
+   she walk away on the same turn without being attacked?
+A: Yes, if the spell hits: the bandit can't make Opportunity Attacks until the
+   start of its next turn. If it misses, leaving the bandit's reach provokes
+   an Opportunity Attack as usual.
+cite: spells.shocking-grasp
+cite: rules-glossary.opportunity-attacks
+      playing-the-game.combat.melee-attacks
+
+91 interaction
+Q: Our fighter is next to a bandit when our wizard's Thunderwave pushes the
+   bandit 10 feet away, out of his reach. Does the fighter get an
+   Opportunity Attack?
+A: No. A creature moved without using its movement, action, Bonus Action or
+   Reaction doesn't provoke an Opportunity Attack, and the bandit was pushed
+   by the spell (after failing its Constitution save).
+cite: playing-the-game.combat.melee-attacks
+      rules-glossary.opportunity-attacks
+cite: spells.thunderwave
+
+92 interaction
+Q: Our fighter can't see anything right now. The bandit fighting him walks
+   away. Can he still swing at it as it leaves?
+A: No. He is Blinded, and an Opportunity Attack can only be made against a
+   creature he can see leaving his reach.
+cite: rules-glossary.blinded
+cite: rules-glossary.opportunity-attacks
+      playing-the-game.combat.melee-attacks
+
+93 interaction
+Q: Our fighter wields a glaive. Does a bandit provoke an Opportunity Attack
+   when it walks up to him, and when it moves away?
+A: Walking up provokes nothing: only leaving his reach does. The glaive's
+   Reach property adds 5 feet to his reach for Opportunity Attacks, so the
+   bandit provokes when it moves more than 10 feet away from him.
+cite: equipment.weapons.properties
+cite: rules-glossary.opportunity-attacks
+      playing-the-game.combat.melee-attacks
+
+94 interaction
+Q: On a bandit's turn, our wizard cast Shield when it hit her. Then the bandit
+   walks away from her. Can she make an Opportunity Attack with her dagger?
+A: No. Shield used her Reaction, and an Opportunity Attack needs a Reaction;
+   she gets no other Reaction until the start of her next turn.
+cite: spells.shield
+cite: rules-glossary.reaction playing-the-game.actions.reactions
+
+95 interaction
+Q: My level 5 fighter readies an attack for when the ogre comes around the
+   corner. How many attacks does he get when it does?
+A: One. The readied attack is made with his Reaction on the ogre's turn, and
+   Extra Attack only works when he takes the Attack action on his own turn.
+cite: rules-glossary.ready-action
+cite: classes.fighter.fighter-class-features
+
+96 interaction
+Q: Our wizard is standing next to a bandit and wants to cast Fire Bolt. Does
+   it matter whether she targets that bandit or another one 30 feet away?
+A: No, she has Disadvantage either way. Fire Bolt is a ranged spell attack,
+   and any ranged attack roll has Disadvantage while she is within 5 feet of
+   an enemy who can see her and isn't Incapacitated.
+cite: spells.fire-bolt
+cite: playing-the-game.combat.ranged-attacks
+
+# Cover, vision and hiding
+
+97 interaction
+Q: A cultist crouches behind a low wall that covers half of its body when our
+   wizard's Fireball explodes on the other side of the wall. Does the wall
+   help it?
+A: Yes. Fireball calls for a Dexterity save, and Half Cover gives the cultist
+   +2 to that save, because the effect comes from the other side of the
+   cover.
+cite: playing-the-game.combat.cover rules-glossary.cover
+cite: spells.fireball
+
+98 interaction
+Q: Our fighter and a bandit are both inside our druid's Fog Cloud. How do
+   their attack rolls against each other work?
+A: Normally. The fog is Heavily Obscured, so each of them is effectively
+   Blinded there: each has Disadvantage for not seeing the target and
+   Advantage because the target can't see him. Advantage and Disadvantage
+   cancel, so each rolls one d20.
+cite: spells.fog-cloud
+cite: rules-glossary.heavily-obscured
+      playing-the-game.exploration.vision-and-light
+cite: rules-glossary.blinded playing-the-game.combat.making-an-attack
+cite: playing-the-game.d20-tests.advantage-disadvantage
+      rules-glossary.advantage rules-glossary.disadvantage
+
+99 interaction
+Q: Our dwarf fighter keeps watch in an unlit cave with her darkvision. Her
+   Passive Perception is 14. What is it for spotting things by sight in the
+   dark?
+A: 9. Darkvision lets her see in Darkness as if it were Dim Light, which is
+   Lightly Obscured, so she has Disadvantage on Wisdom (Perception) checks
+   that rely on sight, and Disadvantage lowers Passive Perception by 5.
+cite: rules-glossary.darkvision
+cite: playing-the-game.exploration.vision-and-light
+cite: rules-glossary.passive-perception
+
+100 interaction
+Q: Our level 3 rogue hid behind crates and her Stealth check succeeded. She
+   shoots her shortbow at a guard who hasn't found her. Does she get
+   Advantage, and is she still hidden afterwards?
+A: Yes, Advantage: while hidden she has the Invisible condition, so her attack
+   rolls have Advantage. But she stops being hidden right after making the
+   attack roll.
+cite: rules-glossary.hide-action
+cite: rules-glossary.invisible playing-the-game.combat.making-an-attack
+
+# Concentration
+
+101 interaction
+Q: Our wizard is concentrating on Fly to keep our level 5 fighter 40 feet up
+   when she takes 22 damage. What happens to him?
+A: She makes a DC 11 Constitution save to keep Concentration. If she fails,
+   Fly ends and he falls unless something stops the fall: 4d6 Bludgeoning
+   damage, and he lands Prone.
+cite: rules-glossary.concentration
+cite: spells.fly
+cite: rules-glossary.falling-hazard
+
+102 interaction
+Q: Our cleric is concentrating on Bless and then casts Spiritual Weapon. What
+   happens to Bless?
+A: Bless ends. Spiritual Weapon also needs Concentration, and starting to cast
+   a Concentration spell ends Concentration on the previous one.
+cite: spells.spiritual-weapon
+cite: rules-glossary.concentration
+
+103 interaction
+Q: Our cleric banished a bandit captain with Banishment. Two rounds later she
+   takes 20 damage. What happens?
+A: She makes a DC 10 Constitution save to keep Concentration. If she fails,
+   Banishment ends and the captain comes back to the space it left, or the
+   nearest unoccupied space.
+cite: spells.banishment
+cite: rules-glossary.concentration
+
+104 interaction
+Q: Our wizard is concentrating on Web. On her turn she readies Magic Missile
+   for when the enemy mage steps out from behind a pillar. What happens to
+   the Web?
+A: The Web ends. Holding a readied spell requires Concentration, and taking on
+   a new Concentration effect ends the previous one. The Magic Missile slot is
+   spent when she readies it.
+cite: rules-glossary.ready-action
+cite: rules-glossary.concentration
+
+# Dying, healing and Temporary Hit Points
+
+105 interaction
+Q: Our fighter is at 0 Hit Points with two failed Death Saving Throws. Our
+   cleric casts Healing Word on him. What happens?
+A: He regains Hit Points, so he is no longer Unconscious, and his Death Save
+   successes and failures are reset to zero. He is still Prone.
+cite: spells.healing-word
+cite: playing-the-game.damage-and-healing.dropping-to-0-hit-points
+cite: rules-glossary.unconscious
+
+106 interaction
+Q: Our bard has Heroism running on our ranger, who has just dropped to 0 Hit
+   Points. At the start of her turn the spell gives her temporary hit points.
+   Is she back on her feet?
+A: No. Temporary Hit Points received at 0 Hit Points don't restore
+   consciousness; only real healing does.
+cite: spells.heroism
+cite: playing-the-game.damage-and-healing.temporary-hit-points
+
+107 interaction
+Q: Our cleric is lying at 0 Hit Points. The ogre standing next to her hits her
+   with its greatclub. What happens to her death saves?
+A: Any hit from within 5 feet on an Unconscious creature is a Critical Hit,
+   and damage from a Critical Hit at 0 Hit Points counts as two Death Save
+   failures. If the damage equals or exceeds her Hit Point maximum, she dies.
+cite: rules-glossary.unconscious
+cite: playing-the-game.damage-and-healing.dropping-to-0-hit-points
+
+108 interaction
+Q: Our level 3 human fighter is unconscious at 0 Hit Points when the enemy
+   mage's Fireball covers his area. What happens to him?
+A: Unconscious, he automatically fails the Dexterity save and takes full
+   damage. Taking damage at 0 Hit Points is one Death Save failure (no attack
+   roll, so no Critical Hit), and he dies if the damage equals or exceeds his
+   Hit Point maximum.
+cite: rules-glossary.unconscious
+cite: playing-the-game.damage-and-healing.dropping-to-0-hit-points
+cite: spells.fireball
+
+109 interaction
+Q: Our wizard turned the fighter into a brown bear with Polymorph. The bear
+   has 5 hit points left when an ogre hits it for 12 damage. What happens to
+   the fighter?
+A: The bear's Hit Points are Temporary Hit Points. He loses those 5, so the
+   spell ends early and he is back in his own form, and the 7 damage left
+   over carries over to his own Hit Points.
+cite: spells.polymorph
+cite: playing-the-game.damage-and-healing.temporary-hit-points
+
+110 interaction
+Q: Our level 3 orc fighter has a 30 Hit Point maximum and 5 Hit Points left
+   when a single hit deals 40 damage. Can Relentless Endurance keep him up?
+A: No. He drops to 0 with 35 damage left over, which is at least his Hit
+   Point maximum, so he dies instantly. Relentless Endurance only works when
+   he isn't killed outright.
+cite: character-origins.character-species.orc
+cite: playing-the-game.damage-and-healing.dropping-to-0-hit-points
+
+# Grappling and Prone
+
+111 interaction
+Q: Our level 5 fighter grapples a bandit, then shoves it Prone with his
+   second attack. Can the bandit stand up on its turn?
+A: No. Grappled, its Speed is 0, and a Prone creature with a Speed of 0 can't
+   right itself. It must first escape the grapple: an action and a Strength
+   (Athletics) or Dexterity (Acrobatics) check against the escape DC.
+cite: rules-glossary.grappled
+cite: rules-glossary.prone
+cite: rules-glossary.grappling
+
+112 interaction
+Q: A guard has grabbed our sorcerer and is holding her Grappled. Can she Misty
+   Step away, and does the grapple end?
+A: Yes. Misty Step is a Bonus Action with only a Verbal component, and
+   teleporting doesn't use movement, so her Speed of 0 doesn't stop it. She
+   reappears up to 30 feet away, and the grapple ends because she is now
+   beyond its range.
+cite: spells.misty-step
+cite: rules-glossary.teleportation
+cite: rules-glossary.grappling
+
+113 interaction
+Q: Our fighter was knocked Prone. Instead of standing up he takes the Dodge
+   action. How do the bandit next to him and the archers 60 feet away roll
+   their attacks against him?
+A: As long as he can see them: the bandit rolls normally, because Advantage
+   against a Prone target within 5 feet and Disadvantage from the Dodge
+   cancel out. The archers have Disadvantage (Prone, attacker more than 5
+   feet away, and Dodge), rolled only once.
+cite: rules-glossary.prone
+cite: rules-glossary.dodge-action
+cite: playing-the-game.d20-tests.advantage-disadvantage
+      rules-glossary.advantage rules-glossary.disadvantage
+
+# Class and species features with general rules
+
+114 interaction
+Q: Our level 3 barbarian is raging when an ogre scores a Critical Hit on her
+   with its greatclub. How is the damage worked out?
+A: The ogre rolls the greatclub's damage dice twice and adds its modifier
+   once. Then the total is halved (round down), because Rage gives her
+   Resistance to Bludgeoning damage.
+cite: classes.barbarian.barbarian-class-features
+cite: playing-the-game.damage-and-healing.critical-hits
+      rules-glossary.critical-hit
+cite: playing-the-game.damage-and-healing.resistance-and-vulnerability
+      rules-glossary.resistance
+
+115 interaction
+Q: Our level 3 halfling rogue attacks with Disadvantage and rolls a 1 and a
+   15. Can her species help her?
+A: Yes. Her Luck trait lets her reroll the 1 (she can reroll only one of the
+   two dice) and she must use the new roll. She then keeps the lower of the
+   new roll and the 15.
+cite: character-origins.character-species.halfling
+cite: playing-the-game.d20-tests.advantage-disadvantage
+
+116 interaction
+Q: Our level 3 barbarian (Dexterity 16, Constitution 12, no armor or Shield)
+   gets Mage Armor from our wizard. What is her AC?
+A: 16. Mage Armor gives 13 + Dexterity (16), Unarmored Defense gives 10 +
+   Dexterity + Constitution (14), and she can use only one base AC
+   calculation, so she picks Mage Armor; they don't add up.
+cite: spells.mage-armor
+cite: classes.barbarian.barbarian-class-features
+cite: rules-glossary.armor-class playing-the-game.d20-tests.attack-rolls
+
+117 interaction
+Q: My level 1 fighter has Weapon Mastery with scimitars and daggers and the
+   Defense fighting style. She fights with a scimitar in one hand and a
+   dagger in the other. Does her second attack use her Bonus Action?
+A: No. The Light property gives her an extra attack with the other Light
+   weapon, and both weapons have the Nick mastery, which lets her make that
+   extra attack as part of the Attack action instead of as a Bonus Action
+   (once per turn). She doesn't add her ability modifier to its damage unless
+   it is negative.
+cite: equipment.weapons.properties
+cite: equipment.weapons.mastery-properties
+cite: equipment.weapons
+
+118 interaction
+Q: Our level 7 human rogue is caught in an enemy mage's Fireball. How much
+   damage does she take?
+A: Thanks to Evasion, none if she succeeds on the Dexterity save and half the
+   damage if she fails, unless she is Incapacitated.
+cite: classes.rogue.rogue-class-features
+cite: spells.fireball
+
+119 interaction
+Q: Our level 4 monk falls 40 feet into a pit. How much damage does she take?
+A: 4d6 Bludgeoning damage, reduced by 20 if she uses her Reaction for Slow
+   Fall. If that brings the damage to 0, she doesn't land Prone.
+cite: classes.monk.monk-class-features
+cite: rules-glossary.falling-hazard
+
+120 interaction
+Q: Our elf wizard and human fighter share the night watch. How long can each
+   of them stand watch and still finish a Long Rest?
+A: The fighter's Long Rest is at least 8 hours, with at least 6 of sleep, so
+   he can watch for at most 2 hours. The elf can finish her Long Rest in 4
+   hours of trance, so she can keep watch for the rest of the night.
+cite: character-origins.character-species.elf
+cite: rules-glossary.long-rest
