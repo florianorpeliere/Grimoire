@@ -397,10 +397,10 @@ A: No to both: Darkvision can't see through that magical Darkness, and
 cite: spells.darkness
 
 44 rules
-Q: Our wizard turned the wounded fighter into a brown bear with Polymorph.
-   What happens when the bear's hit points run out?
+Q: Our wizard turned the fighter into a brown bear with Polymorph. What
+   happens when the bear's hit points run out?
 A: The bear's Hit Points are Temporary Hit Points. When none are left, the
-   spell ends early, and he is back with the Hit Points he kept.
+   spell ends early and he is back in his own form.
 cite: spells.polymorph
 
 45 rules
@@ -527,19 +527,21 @@ cite: gameplay-toolbox.travel-pace.extended-travel
 Q: Our fighter, Constitution 14, falls through the ice into a freezing lake.
    How long before the cold water starts to harm him?
 A: 14 minutes (his Constitution score). After that, each extra minute needs
-   a DC 10 Constitution save or he gains 1 Exhaustion level.
+   a DC 10 Constitution save or he gains 1 Exhaustion level. With Resistance
+   or Immunity to Cold damage, he succeeds on that save automatically.
 cite: gameplay-toolbox.environmental-effects.frigid-water
 
 61 rules
-Q: The party is lost in the desert and rationing water. How much does each
-   Medium character need per day, and what happens if they drink less?
+Q: Our level 4 party is lost in the desert and rationing water. How much
+   does each Medium character need per day, and what happens if they drink
+   less?
 A: 1 gallon a day. A creature that drinks less than half of it gains 1
    Exhaustion level at the end of the day, and that Exhaustion can't be
    removed until it drinks a full day's water.
 cite: rules-glossary.dehydration-hazard
 
 62 rules
-Q: My character has a +3 Strength modifier. How high can she jump straight
+Q: My fighter has a +3 Strength modifier. How high can she jump straight
    up, with and without a run-up?
 A: 6 feet (3 + her Strength modifier) if she moves at least 10 feet on foot
    right before; half that, 3 feet, standing. Each foot of the jump costs a
@@ -551,8 +553,8 @@ cite: rules-glossary.high-jump
 63 rules
 Q: In combat, what does it cost my character to drink a Potion of Healing,
    and can she give one to an unconscious ally instead?
-A: A Bonus Action, either to drink it or to administer it to another
-   creature within 5 feet.
+A: Yes. It takes a Bonus Action, either to drink it or to administer it to
+   another creature within 5 feet.
 cite: equipment.adventuring-gear.potion-of-healing
       magic-items.magic-item-categories.potions
 
@@ -581,10 +583,10 @@ cite: equipment.adventuring-gear.manacles
 # Resting
 
 67 rules
-Q: During a Short Rest, how does a character get Hit Points back?
-A: By spending Hit Point Dice: for each die, roll it and add the Constitution
-   modifier, regaining at least 1 Hit Point. They can decide to spend another
-   die after each roll.
+Q: After an hour's break, how does a character get Hit Points back?
+A: At the end of a Short Rest, they can spend Hit Point Dice: for each die,
+   roll it and add the Constitution modifier, regaining at least 1 Hit Point.
+   They can decide to spend another die after each roll.
 cite: rules-glossary.short-rest
 
 68 rules
@@ -600,16 +602,17 @@ A: No. A creature needs at least 1 Hit Point to start a Long Rest.
 cite: rules-glossary.long-rest
 
 70 rules
-Q: The party takes turns keeping watch during the night. How long can each
-   character stay on watch and still get the full benefit of resting?
+Q: Our human fighter and dwarf cleric take turns keeping watch during the
+   night. How long can each of them stay on watch and still get the full
+   benefit of resting?
 A: The Long Rest lasts at least 8 hours: each character must sleep at least 6
    hours and spend no more than 2 hours on light activity such as standing
    watch.
 cite: rules-glossary.long-rest
 
 71 rules
-Q: My character has 3 levels of Exhaustion. How many Long Rests does it take
-   to get rid of them?
+Q: My level 4 fighter has 3 levels of Exhaustion. How many Long Rests does
+   it take to get rid of them?
 A: Three. Each finished Long Rest removes 1 Exhaustion level, and the
    condition ends at level 0.
 cite: rules-glossary.exhaustion rules-glossary.long-rest
@@ -683,5 +686,6 @@ Q: The players try to talk a reluctant ogre into letting them cross its
 A: The Influence action: the ogre is hesitant, so a player makes an ability
    check chosen by the GM (such as Charisma (Persuasion)) against DC 15 or
    the ogre's Intelligence score, whichever is higher. After a failure, they
-   must wait 24 hours before urging it the same way again.
+   must wait 24 hours (or a duration set by the GM) before urging it the
+   same way again.
 cite: rules-glossary.influence-action
