@@ -1118,14 +1118,15 @@ cite: rules-glossary.long-rest
 # refusal (issue #31): questions 121-135. The precise point each one asks
 # about is not settled by SRD 5.2.1, so the expected answer is "The SRD does
 # not say" with a one-line reason. A refusal cites no chunk (cite: -); the
-# "# Read:" comment lists the chunks read to confirm the SRD doesn't settle it.
+# "# Read:" comment lists the chunks read to confirm the SRD doesn't settle it,
+# and "# Searched:" the keywords searched in the text of every chunk.
 
 # (a) Absent from the SRD
 
 121 refusal
 # Read: playing-the-game.d20-tests.advantage-disadvantage,
 # rules-glossary.advantage, playing-the-game.combat.making-an-attack.
-# No chunk contains "flank".
+# Searched: "flank" (no chunk).
 Q: Two of my players stand on opposite sides of an ogre. Do they get
    Advantage for flanking it?
 A: The SRD does not say: it has no flanking rule, though the GM can decide
@@ -1134,7 +1135,7 @@ cite: -
 
 122 refusal
 # Read: classes.rogue.rogue-class-features, classes.rogue.rogue-subclass-thief.
-# No chunk contains "Arcane Trickster".
+# Searched: "Arcane Trickster", "trickster" (no chunk).
 Q: What does a rogue with the Arcane Trickster subclass get at level 3?
 A: The SRD does not say: the Arcane Trickster subclass is not in the SRD,
    whose only Rogue subclass is the Thief.
@@ -1142,14 +1143,18 @@ cite: -
 
 123 refusal
 # Read: classes.wizard.wizard-spell-list, classes.sorcerer.sorcerer-spell-list.
-# No chunk contains "Booming Blade".
+# Searched: "Booming Blade" (no chunk; "Booming Voice" in spells.thaumaturgy
+# is unrelated).
 Q: What does the Booming Blade cantrip do?
 A: The SRD does not say: Booming Blade is not one of the SRD's spells.
 cite: -
 
 124 refusal
-# Read: character-origins.character-species and the nine species chunks under
-# it. No chunk contains "aasimar".
+# Read: character-origins.character-species,
+# character-origins.character-species.parts-of-a-species and the nine species
+# chunks under it (dragonborn, dwarf, elf, gnome, goliath, halfling, human,
+# orc, tiefling).
+# Searched: "aasimar" (no chunk).
 Q: One of my players wants to play an aasimar. What traits does that species
    get?
 A: The SRD does not say: the aasimar is not in the SRD, whose species are the
@@ -1157,9 +1162,10 @@ A: The SRD does not say: the aasimar is not in the SRD, whose species are the
 cite: -
 
 125 refusal
-# Read: feats.feat-descriptions and the feat chunks under feats.*. "Sentinel"
-# appears only in magic-items.sentinel-shield and monsters-a-z.azer-sentinel,
-# neither of them a feat.
+# Read: feats.feat-descriptions, feats.parts-of-a-feat and every chunk under
+# feats.* (origin, general, fighting style and epic boon feats).
+# Searched: "sentinel": only magic-items.sentinel-shield and
+# monsters-a-z.azer-sentinel, neither of them a feat.
 Q: Our level 4 fighter wants to take the Sentinel feat. What does it give him?
 A: The SRD does not say: Sentinel is not one of the SRD's feats.
 cite: -
@@ -1167,8 +1173,11 @@ cite: -
 # (b) Close to an SRD rule that doesn't settle the point
 
 126 refusal
-# Read: rules-glossary.frightened, spells.command. "Willing" is not defined in
-# the rules glossary.
+# Read: rules-glossary.frightened, spells.command,
+# spells.antipathy-sympathy ("can't willingly move away", which doesn't
+# define it either), playing-the-game.combat.movement-and-position.
+# Searched: "willing", "willingly", "unwilling", "involuntar", "compel": no
+# definition of willing movement; there is no rules-glossary entry for it.
 Q: Our cleric casts Command on a bandit that is Frightened of her and orders
    it to approach. If it fails the save, does it move toward her?
 A: The SRD does not say: a Frightened creature can't willingly move closer to
@@ -1177,19 +1186,29 @@ A: The SRD does not say: a Frightened creature can't willingly move closer to
 cite: -
 
 127 refusal
-# Read: rules-glossary.grappled, rules-glossary.grappling,
-# rules-glossary.difficult-terrain, playing-the-game.combat.movement-and-position,
-# rules-glossary.climbing, rules-glossary.crawling.
-Q: Our human fighter drags a Grappled bandit across a floor covered in rubble.
-   How much movement does each foot cost him?
-A: The SRD does not say: dragging a Grappled creature and Difficult Terrain
-   each cost 1 extra foot, but unlike climbing and crawling, the grapple rule
-   doesn't say whether the two add up.
+# Read: spells.counterspell, spells.casting-spells.identifying-an-ongoing-spell
+# (only a non-instantaneous spell whose duration is ongoing, with the Study
+# action), rules-glossary.study-action, spells.casting-spells.effects
+# (Awareness of Being Targeted), spells.casting-spells.components,
+# spells.detect-magic (learns a school of magic, not a spell being cast),
+# monsters.parts-of-a-stat-block.actions (components signal that a monster is
+# casting, not which spell), playing-the-game.d20-tests.saving-throws.
+# Searched: "identif" with "spell", "recogni[sz]e", "which spell",
+# "know what spell", "learn the spell", "casting a spell" with
+# "see"/"notice"/"perceiv": no rule for identifying a spell while it is cast.
+Q: The enemy mage starts casting a spell. Can our wizard tell which spell it
+   is before she decides whether to use Counterspell?
+A: The SRD does not say: it only gives a way to identify a spell that is
+   already in effect, not one that is being cast.
 cite: -
 
 128 refusal
-# Read: spells.heroism, rules-glossary.unconscious, spells.casting-spells.effects,
-# rules-glossary.target. "Willing" is not defined in the rules glossary.
+# Read: spells.heroism, rules-glossary.unconscious,
+# rules-glossary.incapacitated, spells.casting-spells.effects (Targets),
+# rules-glossary.target,
+# playing-the-game.damage-and-healing.dropping-to-0-hit-points.
+# Searched: "willing", "unwilling", "unaware": no definition of a willing
+# creature; there is no rules-glossary entry for it.
 Q: Our ranger is unconscious and dying. Can our paladin cast Heroism on her,
    given that the spell needs a willing creature?
 A: The SRD does not say: Heroism targets a willing creature, and the SRD
@@ -1197,21 +1216,33 @@ A: The SRD does not say: Heroism targets a willing creature, and the SRD
 cite: -
 
 129 refusal
-# Read: equipment.weapons.properties, equipment.weapons.mastery-properties,
-# feats.fighting-style-feats.two-weapon-fighting, equipment.weapons.
-Q: My rogue holds a dagger in each hand. After attacking with one, can she
-   make the Light property's extra attack with the other dagger?
-A: The SRD does not say: the extra attack must use "a different Light
-   weapon", and the SRD doesn't say whether a second weapon of the same kind
-   counts; its only example pairs a Shortsword with a Dagger.
+# Read: rules-glossary.swimming, rules-glossary.swim-speed,
+# gameplay-toolbox.environmental-effects.deep-water,
+# playing-the-game.combat.underwater-combat, equipment.armor,
+# equipment.armor.armor-training, rules-glossary.armor-training,
+# rules-glossary.carrying-capacity (no swimming rule),
+# playing-the-game.combat.movement-and-position, rules-glossary.speed.
+# Searched: "swim"/"swimming"/"sink"/"drown"/"underwater" with "armor": only
+# Swim Speed lines (classes.ranger.ranger-class-features,
+# classes.warlock.eldritch-invocation-options, rules-glossary.stat-block);
+# "swim"/"swimming" in every chunk outside monsters, animals, spells and magic
+# items: none mentions armor.
+Q: Our fighter, Strength 16, falls into a calm river while wearing Plate
+   Armor. Does the armor make it harder for him to swim?
+A: The SRD does not say: neither its swimming rules nor its armor rules say
+   anything about swimming in armor.
 cite: -
 
 130 refusal
-# Read: spells.mage-armor, equipment.armor, equipment.armor.armor-training,
-# equipment.armor.one-at-a-time, rules-glossary.armor-training,
+# Read: spells.mage-armor, equipment.armor (the Shield row: "Utilize Action to
+# Don or Doff"), equipment.armor.armor-training ("don armor or hold a
+# Shield"), equipment.armor.one-at-a-time, rules-glossary.armor-training,
 # rules-glossary.armor-class, classes.barbarian.barbarian-class-features and
-# classes.monk.monk-class-features (Unarmored Defense).
-Q: Our wizard is under Mage Armor and picks up a Shield. Does the spell end?
+# classes.monk.monk-class-features (Unarmored Defense),
+# classes.sorcerer.sorcerer-subclass-draconic-sorcery (Draconic Resilience),
+# magic-items.bracers-of-defense ("wearing no armor and using no Shield").
+# These passages lean toward a Shield not being armor, but none says so.
+Q: Our wizard is under Mage Armor and dons a Shield. Does the spell end?
 A: The SRD does not say: Mage Armor ends when the target dons armor, and the
    SRD doesn't settle whether a Shield is armor (it is in the armor tables,
    with a don time, but every type of armor is said to be Light, Medium or
@@ -1222,31 +1253,40 @@ cite: -
 
 131 refusal
 # Read: rules-glossary.hide-action, playing-the-game.exploration.hiding,
-# rules-glossary.invisible, rules-glossary.search-action.
+# rules-glossary.invisible ("If a creature can somehow see you"),
+# rules-glossary.search-action, playing-the-game.combat.making-an-attack
+# (Unseen Attackers and Targets).
+# Searched: "hidden", "finds you", "line of sight": "find" is never defined
+# beyond the Perception check against the Stealth total.
 Q: Our rogue is hidden behind a pillar. An orc walks around the pillar to
    where it would see her. Does it find her automatically, or does it need a
    Wisdom (Perception) check?
-A: The SRD does not say: hiding ends when "an enemy finds you", but the SRD
-   doesn't say whether coming into view is enough; the GM decides when
-   circumstances allow hiding.
+A: The SRD does not say: hiding ends when "an enemy finds you", and the SRD
+   doesn't say whether coming into view is enough or whether the orc needs
+   the Perception check against her Stealth total.
 cite: -
 
 132 refusal
-# Read: spells.minor-illusion, rules-glossary.hide-action,
-# playing-the-game.exploration.hiding, playing-the-game.combat.cover,
-# rules-glossary.cover.
-Q: Our wizard makes an illusory crate with Minor Illusion and our rogue
-   crouches behind it. Can she take the Hide action there?
-A: The SRD does not say: hiding needs Heavy Obscurement or Three-Quarters or
-   Total Cover, and the SRD doesn't say whether an illusory image gives
-   either; the GM decides when circumstances allow hiding.
+# Read: rules-glossary.influence-action, playing-the-game.social-interaction,
+# playing-the-game.social-interaction.roleplaying,
+# playing-the-game.social-interaction.ability-checks, equipment.hirelings,
+# equipment.lifestyle-expenses, gameplay-toolbox.poison.purchasing-poison
+# (only mentions paying bribes, with no amount).
+# Searched: "brib" (only gameplay-toolbox.poison.purchasing-poison); "guard"
+# with "gold"/"GP"/"coin"/"pay" (no price for a guard's cooperation).
+Q: How much gold does it take to bribe a city guard to look the other way?
+A: The SRD does not say: it gives no price for a bribe; how an NPC reacts to
+   an offer is left to the GM.
 cite: -
 
 133 refusal
-# Read: playing-the-game.exploration.interacting-with-objects,
-# rules-glossary.search-action, playing-the-game.exploration.travel,
-# gameplay-toolbox.travel-pace (its Search DC column gives no time),
-# gameplay-toolbox.traps.example-traps.
+# Read: playing-the-game.exploration.interacting-with-objects (Finding Hidden
+# Objects), rules-glossary.search-action, playing-the-game.rhythm-of-play,
+# playing-the-game.exploration.travel, gameplay-toolbox.travel-pace (its
+# Search DC column gives no time), gameplay-toolbox.traps.example-traps (a
+# Search action for one trapped spot, not a room).
+# Searched: "search" with "minute"/"hour"; "secret door"; "search(ing) a/the
+# room": no time for searching a room.
 Q: How long does it take the party to search a room for a secret door?
 A: The SRD does not say: it gives a Wisdom (Perception) check for finding
    hidden objects but no time for searching a room, which is left to the GM.
@@ -1254,9 +1294,10 @@ cite: -
 
 134 refusal
 # Read: playing-the-game.combat.the-order-of-combat (Ending Combat),
-# gameplay-toolbox.combat-encounters.troubleshooting,
-# monsters.running-a-monster, gameplay-toolbox.fear-and-mental-stress.
-# No chunk contains "morale".
+# gameplay-toolbox.combat-encounters.troubleshooting (Adjustments),
+# monsters.running-a-monster, gameplay-toolbox.fear-and-mental-stress,
+# gameplay-toolbox.fear-and-mental-stress.fear-effects.
+# Searched: "morale" (no chunk); "surrender", "flee", "fled", "retreat".
 Q: The bandits are losing the fight. Is there a rule for when they surrender
    or run away?
 A: The SRD does not say: it has no morale rule; combat can end when one side
@@ -1266,8 +1307,10 @@ cite: -
 
 135 refusal
 # Read: rules-glossary.hide-action, playing-the-game.exploration.hiding,
-# equipment.adventuring-gear.bell, equipment.adventuring-gear.signal-whistle.
-# No chunk gives how far combat can be heard.
+# equipment.adventuring-gear.bell, equipment.adventuring-gear.signal-whistle,
+# spells.thunderwave, spells.shatter (per-item and per-spell figures only).
+# Searched: "noise", "noisy", "loud", "audible", "can be heard",
+# "within earshot": no rule for how far combat can be heard.
 Q: Our party fights three bandits in a stone corridor. Will the guards two
    rooms away hear the fight?
 A: The SRD does not say: it gives no rule for how far the noise of a fight
