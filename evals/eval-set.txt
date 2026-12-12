@@ -726,14 +726,15 @@ cite: rules-glossary.paralyzed
 Q: Our level 3 rogue stabs a bandit paralyzed by Hold Person with her
    shortsword from right next to it, and hits. What damage dice does she
    roll?
-A: Attacks against a Paralyzed creature have Advantage, so Sneak Attack
-   applies, and a hit from within 5 feet is a Critical Hit, so every damage
-   die is rolled twice: 2d6 for the shortsword and 4d6 of Sneak Attack (2d6
-   doubled), plus her modifier once.
+A: Attacks against a Paralyzed creature have Advantage, and the shortsword is
+   a Finesse weapon (1d6 Piercing), so Sneak Attack applies. A hit from within
+   5 feet is a Critical Hit, so every damage die is rolled twice: 2d6 for the
+   shortsword and 4d6 of Sneak Attack (2d6 doubled), plus her modifier once.
 cite: rules-glossary.paralyzed
 cite: playing-the-game.damage-and-healing.critical-hits
       rules-glossary.critical-hit
 cite: classes.rogue.rogue-class-features
+cite: equipment.weapons
 
 85 interaction
 Q: Our wizard cast Fly on our level 5 fighter. He is 40 feet up when an
@@ -746,23 +747,25 @@ cite: spells.fly
 cite: rules-glossary.paralyzed
 
 86 interaction
-Q: Our cleric orders a harpy flying 30 feet above us to grovel with Command.
-   What happens if it fails the save?
-A: On its next turn it has the Prone condition and ends its turn. A Prone
-   flier falls unless it can hover, and the harpy has a Fly Speed but no
-   hover, so it falls 30 feet, takes 3d6 Bludgeoning damage and lands Prone.
+Q: Our cleric magically orders a harpy flying 30 feet above us to throw
+   itself to the ground. What happens if it fails the save?
+A: That is Command's Grovel: on its next turn it has the Prone condition and
+   ends its turn. A Prone flier falls unless it can hover, and the harpy has
+   a Fly Speed but no hover, so it falls 30 feet, takes 3d6 Bludgeoning
+   damage and lands Prone.
 cite: spells.command
 cite: rules-glossary.flying
 cite: rules-glossary.falling-hazard
 cite: monsters-a-z.harpy
 
 87 interaction
-Q: Three cultists are stuck in our level 3 wizard's Web. She then hits them
-   with Burning Hands. How does that play out?
+Q: Three cultists are stuck in our level 3 wizard's Web. She then casts
+   Burning Hands at them with a level 1 slot. How does that play out?
 A: Being Restrained gives them Disadvantage on the Dexterity save against
-   Burning Hands (3d6 Fire, half on a success). The webs are flammable: each
-   5-foot Cube touched by the fire burns away in 1 round, dealing 2d4 Fire
-   damage to a creature that starts its turn in the fire.
+   Burning Hands (3d6 Fire with a level 1 slot, half on a success). The webs
+   catch fire: each 5-foot section the flames reach is gone after a round,
+   and a creature that starts its turn among the burning webs takes 2d4 Fire
+   damage.
 cite: rules-glossary.restrained
 cite: spells.web
 cite: spells.burning-hands
@@ -798,21 +801,21 @@ cite: rules-glossary.opportunity-attacks
       playing-the-game.combat.melee-attacks
 
 91 interaction
-Q: Our fighter is next to a bandit when our wizard's Thunderwave pushes the
-   bandit 10 feet away, out of his reach. Does the fighter get an
-   Opportunity Attack?
-A: No. A creature moved without using its movement, action, Bonus Action or
-   Reaction doesn't provoke an Opportunity Attack, and the bandit was pushed
-   by the spell (after failing its Constitution save).
+Q: Our wizard hits a bandit standing next to our fighter with Thunderwave.
+   Does the fighter get an Opportunity Attack?
+A: No. If the bandit fails its Constitution save, it is pushed 10 feet away
+   from the wizard, but even if that takes it out of the fighter's reach, a
+   creature moved without using its movement, action, Bonus Action or
+   Reaction doesn't provoke an Opportunity Attack.
 cite: playing-the-game.combat.melee-attacks
       rules-glossary.opportunity-attacks
 cite: spells.thunderwave
 
 92 interaction
-Q: Our fighter can't see anything right now. The bandit fighting him walks
+Q: A cultist's spell has Blinded our fighter. The bandit fighting him walks
    away. Can he still swing at it as it leaves?
-A: No. He is Blinded, and an Opportunity Attack can only be made against a
-   creature he can see leaving his reach.
+A: No. Blinded, he can't see, and an Opportunity Attack can only be made
+   against a creature he can see leaving his reach.
 cite: rules-glossary.blinded
 cite: rules-glossary.opportunity-attacks
       playing-the-game.combat.melee-attacks
@@ -820,9 +823,11 @@ cite: rules-glossary.opportunity-attacks
 93 interaction
 Q: Our fighter wields a glaive. Does a bandit provoke an Opportunity Attack
    when it walks up to him, and when it moves away?
-A: Walking up provokes nothing: only leaving his reach does. The glaive's
-   Reach property adds 5 feet to his reach for Opportunity Attacks, so the
-   bandit provokes when it moves more than 10 feet away from him.
+A: Walking up provokes nothing: only leaving his reach does. The glaive has
+   the Reach property, which adds 5 feet to his reach for Opportunity
+   Attacks, so the bandit provokes when it moves more than 10 feet away from
+   him.
+cite: equipment.weapons
 cite: equipment.weapons.properties
 cite: rules-glossary.opportunity-attacks
       playing-the-game.combat.melee-attacks
@@ -879,9 +884,14 @@ cite: playing-the-game.d20-tests.advantage-disadvantage
       rules-glossary.advantage rules-glossary.disadvantage
 
 99 interaction
+# Group 2: vision-and-light alone says that Dim Light is Lightly Obscured and
+# that this gives Disadvantage on sight-based Perception. The glossary pair
+# rules-glossary.dim-light + rules-glossary.lightly-obscured says it too, but
+# only together; the format can't list a pair as one alternative, so an
+# answer citing only the pair is scored as missing this group.
 Q: Our dwarf fighter keeps watch in an unlit cave with her darkvision. Her
    Passive Perception is 14. What is it for spotting things by sight in the
-   dark?
+   dark, within her darkvision's range?
 A: 9. Darkvision lets her see in Darkness as if it were Dim Light, which is
    Lightly Obscured, so she has Disadvantage on Wisdom (Perception) checks
    that rely on sight, and Disadvantage lowers Passive Perception by 5.
@@ -890,8 +900,8 @@ cite: playing-the-game.exploration.vision-and-light
 cite: rules-glossary.passive-perception
 
 100 interaction
-Q: Our level 3 rogue hid behind crates and her Stealth check succeeded. She
-   shoots her shortbow at a guard who hasn't found her. Does she get
+Q: Our level 3 rogue sneaked behind some crates without being spotted. She
+   shoots her shortbow at a guard who still hasn't found her. Does she get
    Advantage, and is she still hidden afterwards?
 A: Yes, Advantage: while hidden she has the Invisible condition, so her attack
    rolls have Advantage. But she stops being hidden right after making the
@@ -902,8 +912,8 @@ cite: rules-glossary.invisible playing-the-game.combat.making-an-attack
 # Concentration
 
 101 interaction
-Q: Our wizard is concentrating on Fly to keep our level 5 fighter 40 feet up
-   when she takes 22 damage. What happens to him?
+Q: Our wizard is concentrating on Fly to keep our level 5 human fighter 40
+   feet up when she takes 22 damage. What happens to him?
 A: She makes a DC 11 Constitution save to keep Concentration. If she fails,
    Fly ends and he falls unless something stops the fall: 4d6 Bludgeoning
    damage, and he lands Prone.
@@ -912,8 +922,8 @@ cite: spells.fly
 cite: rules-glossary.falling-hazard
 
 102 interaction
-Q: Our cleric is concentrating on Bless and then casts Spiritual Weapon. What
-   happens to Bless?
+Q: Our cleric is concentrating on Bless and then summons a floating spectral
+   weapon to attack with. What happens to Bless?
 A: Bless ends. Spiritual Weapon also needs Concentration, and starting to cast
    a Concentration spell ends Concentration on the previous one.
 cite: spells.spiritual-weapon
@@ -951,19 +961,20 @@ cite: rules-glossary.unconscious
 
 106 interaction
 Q: Our bard has Heroism running on our ranger, who has just dropped to 0 Hit
-   Points. At the start of her turn the spell gives her temporary hit points.
-   Is she back on her feet?
-A: No. Temporary Hit Points received at 0 Hit Points don't restore
+   Points. Does the spell get her back on her feet?
+A: No. Heroism gives her Temporary Hit Points at the start of each of her
+   turns, but Temporary Hit Points received at 0 Hit Points don't restore
    consciousness; only real healing does.
 cite: spells.heroism
 cite: playing-the-game.damage-and-healing.temporary-hit-points
 
 107 interaction
-Q: Our cleric is lying at 0 Hit Points. The ogre standing next to her hits her
-   with its greatclub. What happens to her death saves?
-A: Any hit from within 5 feet on an Unconscious creature is a Critical Hit,
-   and damage from a Critical Hit at 0 Hit Points counts as two Death Save
-   failures. If the damage equals or exceeds her Hit Point maximum, she dies.
+Q: Our cleric is down and dying. The ogre standing next to her clubs her
+   again and hits. What does that do to her?
+A: She is Unconscious at 0 Hit Points: any hit from within 5 feet is a
+   Critical Hit, and damage from a Critical Hit at 0 Hit Points counts as two
+   Death Save failures. If the damage equals or exceeds her Hit Point
+   maximum, she dies.
 cite: rules-glossary.unconscious
 cite: playing-the-game.damage-and-healing.dropping-to-0-hit-points
 
@@ -1000,11 +1011,12 @@ cite: playing-the-game.damage-and-healing.dropping-to-0-hit-points
 # Grappling and Prone
 
 111 interaction
-Q: Our level 5 fighter grapples a bandit, then shoves it Prone with his
-   second attack. Can the bandit stand up on its turn?
-A: No. Grappled, its Speed is 0, and a Prone creature with a Speed of 0 can't
-   right itself. It must first escape the grapple: an action and a Strength
-   (Athletics) or Dexterity (Acrobatics) check against the escape DC.
+Q: Our level 5 fighter grabs a bandit and holds on to it, then knocks it to
+   the ground with his second attack. Can the bandit get up on its turn?
+A: No. It is Grappled, so its Speed is 0, and a Prone creature with a Speed
+   of 0 can't right itself. It must first escape the grapple: an action and a
+   Strength (Athletics) or Dexterity (Acrobatics) check against the escape
+   DC.
 cite: rules-glossary.grappled
 cite: rules-glossary.prone
 cite: rules-glossary.grappling
@@ -1014,8 +1026,8 @@ Q: A guard has grabbed our sorcerer and is holding her Grappled. Can she Misty
    Step away, and does the grapple end?
 A: Yes. Misty Step is a Bonus Action with only a Verbal component, and
    teleporting doesn't use movement, so her Speed of 0 doesn't stop it. She
-   reappears up to 30 feet away, and the grapple ends because she is now
-   beyond its range.
+   reappears up to 30 feet away, and the grapple ends if she lands beyond the
+   grapple's range.
 cite: spells.misty-step
 cite: rules-glossary.teleportation
 cite: rules-glossary.grappling
@@ -1036,8 +1048,8 @@ cite: playing-the-game.d20-tests.advantage-disadvantage
 # Class and species features with general rules
 
 114 interaction
-Q: Our level 3 barbarian is raging when an ogre scores a Critical Hit on her
-   with its greatclub. How is the damage worked out?
+Q: Our level 3 human barbarian is raging when an ogre scores a Critical Hit on
+   her with its greatclub. How is the damage worked out?
 A: The ogre rolls the greatclub's damage dice twice and adds its modifier
    once. Then the total is halved (round down), because Rage gives her
    Resistance to Bludgeoning damage.
@@ -1057,11 +1069,11 @@ cite: character-origins.character-species.halfling
 cite: playing-the-game.d20-tests.advantage-disadvantage
 
 116 interaction
-Q: Our level 3 barbarian (Dexterity 16, Constitution 12, no armor or Shield)
+Q: Our level 3 barbarian (Dexterity +3, Constitution +1, no armor or Shield)
    gets Mage Armor from our wizard. What is her AC?
-A: 16. Mage Armor gives 13 + Dexterity (16), Unarmored Defense gives 10 +
-   Dexterity + Constitution (14), and she can use only one base AC
-   calculation, so she picks Mage Armor; they don't add up.
+A: 16. Mage Armor gives 13 + 3 (16), Unarmored Defense gives 10 + 3 + 1 (14),
+   and she can use only one base AC calculation, so she picks Mage Armor;
+   they don't add up.
 cite: spells.mage-armor
 cite: classes.barbarian.barbarian-class-features
 cite: rules-glossary.armor-class playing-the-game.d20-tests.attack-rolls
