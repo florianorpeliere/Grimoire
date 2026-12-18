@@ -1,8 +1,14 @@
 // Command ask searches the SRD chunks for a rules question and prints the
-// passages found, so retrieval can be judged before any answer generation
-// exists. It never calls a text-generation API: the only remote calls are to
-// the database at DATABASE_URL and, unless -method keyword, to the Ollama
-// embedding server at OLLAMA_HOST.
+// passages found, so retrieval can be judged. Without -answer it never calls
+// a text-generation backend: the only remote calls are to the database at
+// DATABASE_URL and, unless -method keyword, to the Ollama embedding server at
+// OLLAMA_HOST.
+//
+// With -answer it runs the default hybrid search, then sends the question and
+// the passages to a generation backend (the Claude API by default, which
+// costs money) and streams an answer that cites the passage ids. The pipeline,
+// the prompt and the report are in internal/answer; this command only parses
+// the flags and prints.
 //
 // The question is embedded with the Qwen3 query instruction by default
 // (search.DefaultPrefix, see search.QueryText); -no-prefix turns it off.
@@ -28,9 +34,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/florianorpeliere/grimoire/internal/answer"
 	"github.com/florianorpeliere/grimoire/internal/db"
 	"github.com/florianorpeliere/grimoire/internal/embed"
 	"github.com/florianorpeliere/grimoire/internal/embed/ollama"
+	"github.com/florianorpeliere/grimoire/internal/llm"
+	"github.com/florianorpeliere/grimoire/internal/llm/claude"
 	"github.com/florianorpeliere/grimoire/internal/search"
 )
 
@@ -48,10 +57,10 @@ const (
 var usage = fmt.Sprintf(`usage: ask [flags] "question"
 
 Searches the SRD chunks in the database at DATABASE_URL for the question and
-prints the passages found, best first. The question is embedded by the
-Ollama server at OLLAMA_HOST (model %[1]s);
--method keyword needs no Ollama. Flags go before the question; quote the
-question.
+prints the passages found, best first; with -answer, it answers the question
+from them instead. The question is embedded by the Ollama server at
+OLLAMA_HOST (model %[1]s); -method keyword needs no Ollama. Flags go
+before the question; quote the question.
 
 flags:
   -limit n      number of passages (default %[2]d). Hybrid returns at most
@@ -62,6 +71,11 @@ flags:
   -method m     hybrid (default), keyword or vector; keyword and vector run
                 one method only, for debugging
   -json         print JSON instead of plain text
+  -answer       answer the question from the passages found (see "Answer
+                mode" below). Calls a generation backend, which may cost
+                money
+  -backend b    generation backend for -answer, one of: %[6]s.
+                Default: the value of %[8]s, else %[7]s
 
 JSON output (one object):
   question         the question
@@ -93,10 +107,56 @@ JSON output (one object):
                   one search.
     text          the full passage text
 
+Answer mode (-answer):
+  Runs the hybrid search with its defaults (-limit, -method and -no-prefix are
+  not allowed), sends the question and the passages (id, path, text) to the
+  backend, and streams the answer to stdout. The answer cites passage ids in
+  square brackets, e.g. [spells.fireball], and starts with
+  "%[9]s" when the passages do not answer the question (case is
+  ignored when this is checked). Then come the cited ids with their
+  paths, an id that is not among the passages flagged INVALID, and whether the
+  answer refuses. The backend, model, prompt version, tokens, cost and times go
+  to stderr.
+
+  The model is the value of %[11]s, else %[10]s. The
+  %[7]s backend reads its key from %[12]s; without it the
+  command exits 1 before searching.
+
+  JSON output with -answer (one object; null means unknown):
+  question                the question
+  backend                 the generation backend, e.g. "%[7]s"
+  model                   the model, as reported by the backend
+  prompt_version          the prompt version, "sha256:" and 12 hex digits
+  retrieved_ids           the ids of the passages sent, best first
+  answer                  the answer text
+  cited_ids               the ids cited, in order of first citation
+  invalid_cited_ids       the cited ids that are not in retrieved_ids
+  refused                 true if the answer starts with "%[9]s"
+  partial                 true if it does not, but says it later: the answer
+                          covers part of the question only
+  stop_reason             why generation stopped, e.g. "end_turn",
+                          "max_tokens"; "" if the backend does not say
+  search_ms               search time, in milliseconds
+  time_to_first_token_ms  from the start of the search to the first text of
+                          the answer, in milliseconds; null if no text came
+  total_ms                from the start of the search to the end of the
+                          answer, in milliseconds
+  usage                   tokens used: an object, or null when unknown (the
+                          backend does not report them):
+    input_tokens                 input neither written to nor read from the
+                                 prompt cache
+    cache_creation_input_tokens  input written to the prompt cache
+    cache_read_input_tokens      input read from the prompt cache
+    output_tokens                output, null if unknown
+  cost_usd                cost in USD: a number, or null when unknown
+
 Errors go to stderr as plain text, also with -json: check the exit status.
+If the generation fails, the tokens and cost known so far go to stderr too.
 Exit status: 0 on success, also when no passage is found; 1 on error; 2 on
 a usage error.
-`, ollama.Model, search.DefaultLimit, 2*search.DefaultCandidates, search.DefaultK, search.DefaultCandidates)
+`, ollama.Model, search.DefaultLimit, 2*search.DefaultCandidates, search.DefaultK, search.DefaultCandidates,
+	strings.Join(answer.DefaultBackends.Names(), ", "), answer.DefaultBackend, answer.EnvBackend,
+	answer.RefusalSentence, answer.DefaultModel, llm.EnvModel, claude.EnvAPIKey)
 
 // errUsage marks command-line mistakes, reported with exit code 2.
 var errUsage = errors.New("invalid usage")
@@ -115,10 +175,20 @@ func ollamaFromEnv(getenv func(string) string) (embed.Embedder, error) {
 	return ollama.FromEnv(getenv)
 }
 
+// deps are what run reads and writes, and the providers it may create.
+type deps struct {
+	getenv      func(string) string
+	stdout      io.Writer
+	stderr      io.Writer
+	newEmbedder newEmbedder
+	backends    answer.Backends
+}
+
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	err := run(ctx, os.Args[1:], os.Getenv, os.Stdout, ollamaFromEnv)
+	err := run(ctx, os.Args[1:], deps{getenv: os.Getenv, stdout: os.Stdout, stderr: os.Stderr,
+		newEmbedder: ollamaFromEnv, backends: answer.DefaultBackends})
 	switch {
 	case err == nil:
 	case errors.Is(err, flag.ErrHelp):
@@ -140,6 +210,8 @@ type config struct {
 	prefix   bool
 	method   string
 	json     bool
+	answer   bool
+	backend  string // -backend; "" when not given
 }
 
 // parseArgs reads the flags and the question. It checks the question before
@@ -154,11 +226,27 @@ func parseArgs(args []string) (config, error) {
 	fs.BoolVar(&noPrefix, "no-prefix", !search.DefaultPrefix, "")
 	fs.StringVar(&c.method, "method", methodHybrid, "")
 	fs.BoolVar(&c.json, "json", false, "")
+	fs.BoolVar(&c.answer, "answer", false, "")
+	fs.StringVar(&c.backend, "backend", "", "")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return config{}, err
 		}
 		return config{}, fmt.Errorf("%w: %v", errUsage, err)
+	}
+	var set []string
+	fs.Visit(func(f *flag.Flag) { set = append(set, f.Name) })
+	if c.answer {
+		for _, name := range []string{"limit", "method", "no-prefix"} {
+			if slices.Contains(set, name) {
+				return config{}, fmt.Errorf("%w: -%s is not allowed with -answer, which uses the default search", errUsage, name)
+			}
+		}
+	} else if slices.Contains(set, "backend") {
+		return config{}, fmt.Errorf("%w: -backend needs -answer", errUsage)
+	}
+	if slices.Contains(set, "backend") && strings.TrimSpace(c.backend) == "" {
+		return config{}, fmt.Errorf("%w: -backend is empty", errUsage)
 	}
 	c.prefix = !noPrefix
 	switch c.method {
@@ -189,18 +277,28 @@ func parseArgs(args []string) (config, error) {
 	return c, nil
 }
 
-func run(ctx context.Context, args []string, getenv func(string) string, stdout io.Writer, newEmbedder newEmbedder) error {
+func run(ctx context.Context, args []string, d deps) error {
 	c, err := parseArgs(args)
 	if err != nil {
 		return err
 	}
-	dbURL, err := db.URLFromEnv(getenv)
+	dbURL, err := db.URLFromEnv(d.getenv)
 	if err != nil {
 		return err
 	}
+	var g answer.Generation
+	if c.answer {
+		g, err = answer.NewGeneration(c.backend, d.getenv, d.backends)
+		if errors.Is(err, answer.ErrUnknownBackend) && c.backend != "" {
+			return fmt.Errorf("%w: %w", errUsage, err)
+		}
+		if err != nil {
+			return err
+		}
+	}
 	var e embed.Embedder
 	if c.method != methodKeyword {
-		if e, err = newEmbedder(getenv); err != nil {
+		if e, err = d.newEmbedder(d.getenv); err != nil {
 			return err
 		}
 	}
@@ -213,6 +311,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 	defer conn.Close()
 	if err := checkChunks(ctx, conn); err != nil {
 		return err
+	}
+	if c.answer {
+		return answerQuestion(ctx, conn, e, g, c.question, c.json, d.stdout, d.stderr)
 	}
 
 	var model string
@@ -228,9 +329,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 	}
 	r.Results = toResults(hits)
 	if c.json {
-		return writeJSON(stdout, r)
+		return writeJSON(d.stdout, r)
 	}
-	return writeText(stdout, r)
+	return writeText(d.stdout, r)
 }
 
 // checkChunks fails with errNoSchema or errNoChunks when there is nothing to
@@ -376,8 +477,13 @@ func toResults(hits []search.Hit) []result {
 	return out
 }
 
+// ms rounds d to a tenth of a millisecond.
+func ms(d time.Duration) float64 {
+	return math.Round(float64(d.Microseconds())/100) / 10
+}
+
 func writeJSON(w io.Writer, r report) error {
-	r.LatencyMS = math.Round(float64(r.latency.Microseconds())/100) / 10
+	r.LatencyMS = ms(r.latency)
 	if r.Results == nil {
 		r.Results = []result{}
 	}

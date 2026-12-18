@@ -11,8 +11,9 @@ import (
 )
 
 // EnvModel is the environment variable a caller may read the model name
-// from, through ModelFromEnv. There is no default model: model choice is an
-// open decision (CLAUDE.md).
+// from, through ModelFromEnv. This package has no default model; a caller
+// may have one (answer.DefaultModel for answer runs) while model choice
+// stays an open decision (CLAUDE.md).
 const EnvModel = "GRIMOIRE_MODEL"
 
 // ErrNoModel is returned when no model name is given.
