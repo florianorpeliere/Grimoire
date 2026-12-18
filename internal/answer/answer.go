@@ -1,7 +1,9 @@
-// Package answer turns a rules question and the SRD passages retrieved for it
-// into a generation request, and checks the answer that comes back: which
-// passage ids it cites, which of those were not retrieved, and whether it
-// refuses.
+// Package answer answers a rules question from the SRD passages retrieved for
+// it. Answer runs the whole pipeline: the default hybrid search, the
+// generation request, the streamed answer, and the checks of what comes back
+// (which passage ids it cites, which of those were not retrieved, whether it
+// refuses). It returns a Report, whose JSON form the ask command prints and
+// the eval harness reads. NewGeneration picks the backend and the model.
 //
 // The prompt lives in this package only (prompt.go). Every change to it is
 // replayed against the eval set before merge (CLAUDE.md); Version changes
@@ -13,6 +15,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/florianorpeliere/grimoire/internal/llm"
@@ -26,11 +29,11 @@ type Passage struct {
 }
 
 // Version identifies the prompt: "sha256:" and the first 12 hex digits of
-// the SHA-256 of the system prompt and the message formats. It changes
-// whenever any of them does.
+// the SHA-256 of the system prompt, the message formats and MaxTokens. It
+// changes whenever any of them does.
 func Version() string {
 	h := sha256.New()
-	for _, part := range []string{System, passageFormat, messageFormat} {
+	for _, part := range []string{System, passageFormat, messageFormat, strconv.Itoa(MaxTokens)} {
 		h.Write([]byte(part))
 		h.Write([]byte{0})
 	}
@@ -38,15 +41,16 @@ func Version() string {
 }
 
 // Request builds the generation request for question and its passages, in
-// the order given (best first).
+// the order given (best first), with the output capped at MaxTokens.
 func Request(model, question string, passages []Passage) llm.Request {
 	var b strings.Builder
 	for _, p := range passages {
 		fmt.Fprintf(&b, passageFormat, p.ID, p.Path, p.Text)
 	}
 	return llm.Request{
-		Model:  model,
-		System: System,
+		Model:     model,
+		System:    System,
+		MaxTokens: MaxTokens,
 		Messages: []llm.Message{{
 			Role: llm.RoleUser,
 			Text: fmt.Sprintf(messageFormat, b.String(), question),

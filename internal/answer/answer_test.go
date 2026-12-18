@@ -36,7 +36,7 @@ func TestRequest(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := Request("m", "How far does it go?", tt.passages)
-			want := llm.Request{Model: "m", System: System,
+			want := llm.Request{Model: "m", System: System, MaxTokens: MaxTokens,
 				Messages: []llm.Message{{Role: llm.RoleUser, Text: tt.want}}}
 			if !reflect.DeepEqual(got, want) {
 				t.Errorf("got  %#v\nwant %#v", got, want)

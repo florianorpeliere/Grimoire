@@ -14,11 +14,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/florianorpeliere/grimoire/internal/answer"
 	"github.com/florianorpeliere/grimoire/internal/db"
 	"github.com/florianorpeliere/grimoire/internal/dbtest"
 	"github.com/florianorpeliere/grimoire/internal/embed"
 	"github.com/florianorpeliere/grimoire/internal/embed/embedtest"
 	"github.com/florianorpeliere/grimoire/internal/embed/ollama"
+	"github.com/florianorpeliere/grimoire/internal/llm"
 	"github.com/florianorpeliere/grimoire/internal/llm/llmtest"
 	"github.com/florianorpeliere/grimoire/internal/search"
 	"github.com/florianorpeliere/grimoire/internal/srd"
@@ -292,7 +294,7 @@ func TestAskDatabase(t *testing.T) {
 		if texts := fake.Texts(); len(texts) != 1 || texts[0] != search.QueryText("Fireball", search.DefaultPrefix) {
 			t.Errorf("embedded %q, want the question with the default prefix", texts)
 		}
-		var r answerReport
+		var r answer.Report
 		if err := json.Unmarshal(out.Bytes(), &r); err != nil {
 			t.Fatalf("decode output: %v\n%s", err, out.String())
 		}
@@ -302,8 +304,8 @@ func TestAskDatabase(t *testing.T) {
 		if !slices.Equal(r.CitedIDs, []string{"spells.fireball", "spells.haste"}) || !slices.Equal(r.InvalidCitedIDs, []string{"spells.haste"}) {
 			t.Errorf("cited %q, invalid %q; want both, spells.haste invalid", r.CitedIDs, r.InvalidCitedIDs)
 		}
-		if r.Backend != llmtest.DefaultName || r.Model != defaultModel || calls != 1 {
-			t.Errorf("backend %s, model %s, %d backends created; want fake, %s, 1", r.Backend, r.Model, calls, defaultModel)
+		if r.Backend != llmtest.DefaultName || r.Model != answer.DefaultModel || calls != 1 {
+			t.Errorf("backend %s, model %s, %d backends created; want fake, %s, 1", r.Backend, r.Model, calls, answer.DefaultModel)
 		}
 		reqs := gen.Requests()
 		if len(reqs) != 1 {
@@ -314,7 +316,74 @@ func TestAskDatabase(t *testing.T) {
 				t.Errorf("the prompt lacks passage %s", id)
 			}
 		}
+		if errOut.Len() > 0 {
+			t.Errorf("stderr = %q, want nothing with -json", errOut.String())
+		}
 	})
+
+	// In text mode the answer streams to stdout, then the citations; the
+	// summary goes to stderr. A failed generation still prints its summary.
+	t.Run("answer, text", func(t *testing.T) {
+		cut := errors.New("stream cut")
+		tests := []struct {
+			name       string
+			args       []string
+			gen        *llmtest.Fake
+			wantErr    error
+			wantStdout string
+			wantStderr []string
+		}{
+			{name: "answer", args: []string{"-answer", "Fireball"},
+				gen: &llmtest.Fake{Deltas: []string{"8d6 ", "[spells.fireball]."},
+					Result: llm.Result{Usage: &llm.Usage{InputTokens: 10, OutputTokens: i64(3)}, CostUSD: f64(0.001)}},
+				wantStdout: "8d6 [spells.fireball].\n\nCited: 1\n  [spells.fireball] Spells > Fireball\nRefused: no\n",
+				wantStderr: []string{"Backend: fake, model claude-sonnet-5-5, prompt " + answer.Version() + "\n",
+					"Tokens: 10 input", "Cost: $0.0010\n", "Time: first token "}},
+			{name: "cut stream", args: []string{"-answer", "Fireball"}, wantErr: cut,
+				gen:        &llmtest.Fake{Deltas: []string{"8d6"}, Err: cut, Result: llm.Result{Usage: &llm.Usage{InputTokens: 10}}},
+				wantStdout: "8d6\n",
+				wantStderr: []string{"Backend: fake", "Tokens: 10 input", "output unknown", "Cost: unknown\n"}},
+			{name: "cut stream, json", args: []string{"-answer", "-json", "Fireball"}, wantErr: cut,
+				gen:        &llmtest.Fake{Deltas: []string{"8d6"}, Err: cut},
+				wantStdout: "",
+				wantStderr: []string{"Backend: fake", "Tokens: unknown\n", "Cost: unknown\n"}},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				calls := 0
+				var errOut bytes.Buffer
+				out := &recorder{}
+				err := run(ctx, tt.args, deps{getenv: testEnv(nil), stdout: out, stderr: &errOut,
+					newEmbedder: fixedEmbedder(fake), backends: fakeBackends(tt.gen, &calls)})
+				if !errors.Is(err, tt.wantErr) {
+					t.Fatalf("err = %v, want %v", err, tt.wantErr)
+				}
+				if got := strings.Join(out.writes, ""); got != tt.wantStdout {
+					t.Errorf("stdout = %q, want %q", got, tt.wantStdout)
+				}
+				if asJSON := slices.Contains(tt.args, "-json"); !asJSON &&
+					(len(out.writes) < len(tt.gen.Deltas) || !slices.Equal(out.writes[:len(tt.gen.Deltas)], tt.gen.Deltas)) {
+					t.Errorf("writes = %q, want the deltas %q first, one write each", out.writes, tt.gen.Deltas)
+				}
+				for _, w := range tt.wantStderr {
+					if !strings.Contains(errOut.String(), w) {
+						t.Errorf("stderr does not contain %q:\n%s", w, errOut.String())
+					}
+				}
+				if n := strings.Count(errOut.String(), "Backend:"); n != 1 {
+					t.Errorf("stderr names the backend %d times, want once:\n%s", n, errOut.String())
+				}
+			})
+		}
+	})
+}
+
+// recorder is a writer that records every write, to check streaming.
+type recorder struct{ writes []string }
+
+func (r *recorder) Write(p []byte) (int, error) {
+	r.writes = append(r.writes, string(p))
+	return len(p), nil
 }
 
 // A server that answers and refuses (here, a missing database) gets no

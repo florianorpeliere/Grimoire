@@ -6,8 +6,9 @@
 //
 // With -answer it runs the default hybrid search, then sends the question and
 // the passages to a generation backend (the Claude API by default, which
-// costs money) and streams an answer that cites the passage ids (see
-// internal/answer for the prompt and the citation checks).
+// costs money) and streams an answer that cites the passage ids. The pipeline,
+// the prompt and the report are in internal/answer; this command only parses
+// the flags and prints.
 //
 // The question is embedded with the Qwen3 query instruction by default
 // (search.DefaultPrefix, see search.QueryText); -no-prefix turns it off.
@@ -22,6 +23,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math"
 	"net/url"
 	"os"
 	"os/signal"
@@ -139,22 +141,22 @@ Answer mode (-answer):
                           the answer, in milliseconds; null if no text came
   total_ms                from the start of the search to the end of the
                           answer, in milliseconds
-  usage                   tokens used, null if the backend does not report
-                          them:
+  usage                   tokens used: an object, or null when unknown (the
+                          backend does not report them):
     input_tokens                 input neither written to nor read from the
                                  prompt cache
     cache_creation_input_tokens  input written to the prompt cache
     cache_read_input_tokens      input read from the prompt cache
     output_tokens                output, null if unknown
-  cost_usd                cost in USD, null if unknown
+  cost_usd                cost in USD: a number, or null when unknown
 
 Errors go to stderr as plain text, also with -json: check the exit status.
 If the generation fails, the tokens and cost known so far go to stderr too.
 Exit status: 0 on success, also when no passage is found; 1 on error; 2 on
 a usage error.
 `, ollama.Model, search.DefaultLimit, 2*search.DefaultCandidates, search.DefaultK, search.DefaultCandidates,
-	strings.Join(backendNames(backends), ", "), defaultBackend, envBackend,
-	answer.RefusalSentence, defaultModel, llm.EnvModel, claude.EnvAPIKey)
+	strings.Join(answer.DefaultBackends.Names(), ", "), answer.DefaultBackend, answer.EnvBackend,
+	answer.RefusalSentence, answer.DefaultModel, llm.EnvModel, claude.EnvAPIKey)
 
 // errUsage marks command-line mistakes, reported with exit code 2.
 var errUsage = errors.New("invalid usage")
@@ -179,14 +181,14 @@ type deps struct {
 	stdout      io.Writer
 	stderr      io.Writer
 	newEmbedder newEmbedder
-	backends    map[string]newGenerator
+	backends    answer.Backends
 }
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	err := run(ctx, os.Args[1:], deps{getenv: os.Getenv, stdout: os.Stdout, stderr: os.Stderr,
-		newEmbedder: ollamaFromEnv, backends: backends})
+		newEmbedder: ollamaFromEnv, backends: answer.DefaultBackends})
 	switch {
 	case err == nil:
 	case errors.Is(err, flag.ErrHelp):
@@ -284,9 +286,13 @@ func run(ctx context.Context, args []string, d deps) error {
 	if err != nil {
 		return err
 	}
-	var g generator
+	var g answer.Generation
 	if c.answer {
-		if g, err = newGeneration(c.backend, d.getenv, d.backends); err != nil {
+		g, err = answer.NewGeneration(c.backend, d.getenv, d.backends)
+		if errors.Is(err, answer.ErrUnknownBackend) && c.backend != "" {
+			return fmt.Errorf("%w: %w", errUsage, err)
+		}
+		if err != nil {
 			return err
 		}
 	}
@@ -306,6 +312,9 @@ func run(ctx context.Context, args []string, d deps) error {
 	if err := checkChunks(ctx, conn); err != nil {
 		return err
 	}
+	if c.answer {
+		return answerQuestion(ctx, conn, e, g, c.question, c.json, d.stdout, d.stderr)
+	}
 
 	var model string
 	if e != nil {
@@ -319,9 +328,6 @@ func run(ctx context.Context, args []string, d deps) error {
 		return explain(ctx, err)
 	}
 	r.Results = toResults(hits)
-	if c.answer {
-		return generate(ctx, g, r, start, c.json, d.stdout, d.stderr)
-	}
 	if c.json {
 		return writeJSON(d.stdout, r)
 	}
@@ -469,6 +475,11 @@ func toResults(hits []search.Hit) []result {
 		}
 	}
 	return out
+}
+
+// ms rounds d to a tenth of a millisecond.
+func ms(d time.Duration) float64 {
+	return math.Round(float64(d.Microseconds())/100) / 10
 }
 
 func writeJSON(w io.Writer, r report) error {

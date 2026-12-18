@@ -188,6 +188,8 @@ go run ./cmd/ask -answer "How much damage does Fireball deal?"
 go run ./cmd/ask -answer -json "Can I take two reactions in a round?"
 ```
 
+- The pipeline (backend and model choice, search, generation, checks, the JSON report and its
+  timings) is in `internal/answer`, so the eval harness runs the same code.
 - The prompt is in `internal/answer/prompt.go`, the only place it lives. It tells the model to
   answer only from the passages, cite each passage it uses as `[chunk-id]`, and start with
   "The SRD does not say" when the passages do not answer (or write it after the covered part of
@@ -198,7 +200,8 @@ go run ./cmd/ask -answer -json "Can I take two reactions in a round?"
   is reported as such.
 - The backend, model, prompt version, tokens, cost and times go to stderr (or into the JSON
   object with `-json`; its fields are documented in `go run ./cmd/ask -h` and read by the eval
-  harness, so keep them stable). An unknown cost is printed as "unknown" (`null` in JSON).
+  harness, so keep them stable). An unknown cost or usage is printed as "unknown" (`null` in
+  JSON).
 - Backend: `-backend`, else `GRIMOIRE_BACKEND`, else `claude-api` (the only one for now). Model:
   `GRIMOIRE_MODEL`, else `claude-sonnet-5-5` (the development default until the first
   measurement). With `claude-api`, a missing `ANTHROPIC_API_KEY` exits 1 before any search.
@@ -255,7 +258,7 @@ internal/db/       connection and embedded migrations
 internal/srd/      SRD Markdown split into chunks (see docs/srd-chunking.md), their storage and embeddings
 internal/embed/    embedding provider interface; ollama/ is the Ollama provider, embedtest/ a fake
 internal/search/   hybrid search over the SRD chunks: keyword (full-text), vector, and their fusion
-internal/answer/   the answer prompt, and the checks of an answer's citations and refusal
+internal/answer/   answer pipeline: backend choice, prompt, citation and refusal checks, report
 internal/dbtest/   helpers for integration tests
 evals/             eval questions: retrieval-smoke.txt
 ```

@@ -22,6 +22,10 @@ Follow these rules:
 
 5. Be brief and direct: the game master is at the table. You may quote short excerpts of a passage, in quotation marks, followed by its id. Write plain text, without headings or links.`
 
+// MaxTokens caps the output of an answer. It is part of the prompt version:
+// a lower cap can cut answers.
+const MaxTokens = 4096
+
 // passageFormat formats one passage: id, citation path, text.
 const passageFormat = "<passage id=\"%s\" path=\"%s\">\n%s\n</passage>\n"
 
