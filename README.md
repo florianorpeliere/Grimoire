@@ -144,8 +144,9 @@ provider is not contacted.
 ## Ask a rules question
 
 `cmd/ask` runs the hybrid search (keyword and vector, merged by reciprocal rank fusion) over
-the SRD chunks in the database at `DATABASE_URL` and prints the passages found, best first. It
-generates no answer and calls no text-generation API: it is for judging retrieval.
+the SRD chunks in the database at `DATABASE_URL` and prints the passages found, best first.
+Without `-answer` it generates no answer and calls no text-generation API: it is for judging
+retrieval.
 
 ```sh
 go run ./cmd/ask "Fireball"
@@ -173,6 +174,34 @@ go run ./cmd/ask -h      # all flags, and the JSON fields
   Ollama is unreachable, the migrations were not applied, no SRD chunk was ingested, or no chunk
   has an embedding from the configured model; 2 for a usage error (such as an empty question).
   Errors go to stderr as plain text, also with `-json`: check the exit status.
+
+### Answer mode
+
+`-answer` runs the same hybrid search with its defaults (8 passages; `-limit`, `-method` and
+`-no-prefix` are refused), sends the question and the passages (id, citation path, text) to a
+generation backend, and streams the answer to stdout. **With the default backend, each run calls
+the paid Claude API.**
+
+```sh
+export ANTHROPIC_API_KEY=...          # never commit it
+go run ./cmd/ask -answer "How much damage does Fireball deal?"
+go run ./cmd/ask -answer -json "Can I take two reactions in a round?"
+```
+
+- The prompt is in `internal/answer/prompt.go`, the only place it lives. It tells the model to
+  answer only from the passages, cite each passage it uses as `[chunk-id]`, and start with
+  "The SRD does not say" when the passages do not answer (or write it after the covered part of
+  a partly covered question). Its version, a hash of the prompt, is printed with every run;
+  every change to it is replayed against the eval set before merge.
+- After the answer come the cited ids with their citation paths. A cited id that is not among
+  the passages sent is flagged `INVALID`, never dropped. A refusal, or a partly covered answer,
+  is reported as such.
+- The backend, model, prompt version, tokens, cost and times go to stderr (or into the JSON
+  object with `-json`; its fields are documented in `go run ./cmd/ask -h` and read by the eval
+  harness, so keep them stable). An unknown cost is printed as "unknown" (`null` in JSON).
+- Backend: `-backend`, else `GRIMOIRE_BACKEND`, else `claude-api` (the only one for now). Model:
+  `GRIMOIRE_MODEL`, else `claude-sonnet-5-5` (the development default until the first
+  measurement). With `claude-api`, a missing `ANTHROPIC_API_KEY` exits 1 before any search.
 
 ## Retrieval smoke set
 
@@ -220,12 +249,13 @@ Use `go test -v ./...` to see which tests were skipped and why.
 
 ```
 cmd/ingest/        database migrations, SRD chunking dry run, storage and embedding
-cmd/ask/           ask a rules question, print the SRD passages found (no answer generation)
+cmd/ask/           ask a rules question: print the SRD passages found, or (-answer) a cited answer
 cmd/evals/         eval runner: retrieval smoke set (see evals/README.md)
 internal/db/       connection and embedded migrations
 internal/srd/      SRD Markdown split into chunks (see docs/srd-chunking.md), their storage and embeddings
 internal/embed/    embedding provider interface; ollama/ is the Ollama provider, embedtest/ a fake
 internal/search/   hybrid search over the SRD chunks: keyword (full-text), vector, and their fusion
+internal/answer/   the answer prompt, and the checks of an answer's citations and refusal
 internal/dbtest/   helpers for integration tests
 evals/             eval questions: retrieval-smoke.txt
 ```

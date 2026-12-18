@@ -19,6 +19,7 @@ import (
 	"github.com/florianorpeliere/grimoire/internal/embed"
 	"github.com/florianorpeliere/grimoire/internal/embed/embedtest"
 	"github.com/florianorpeliere/grimoire/internal/embed/ollama"
+	"github.com/florianorpeliere/grimoire/internal/llm/llmtest"
 	"github.com/florianorpeliere/grimoire/internal/search"
 	"github.com/florianorpeliere/grimoire/internal/srd"
 )
@@ -71,7 +72,7 @@ func noEmbedder(t *testing.T) newEmbedder {
 func askJSON(t *testing.T, factory newEmbedder, args ...string) report {
 	t.Helper()
 	var out bytes.Buffer
-	if err := run(context.Background(), append([]string{"-json"}, args...), testEnv(nil), &out, factory); err != nil {
+	if err := run(context.Background(), append([]string{"-json"}, args...), searchDeps(t, testEnv(nil), &out, factory)); err != nil {
 		t.Fatalf("run: %v", err)
 	}
 	var r report
@@ -104,7 +105,7 @@ func TestAskDatabase(t *testing.T) {
 		for _, tt := range cases {
 			t.Run(tt.name, func(t *testing.T) {
 				var out bytes.Buffer
-				err := run(ctx, tt.args, testEnv(nil), &out, tt.factory)
+				err := run(ctx, tt.args, searchDeps(t, testEnv(nil), &out, tt.factory))
 				if tt.wantErr != nil && !errors.Is(err, tt.wantErr) {
 					t.Errorf("err = %v, want %v", err, tt.wantErr)
 				}
@@ -179,7 +180,7 @@ func TestAskDatabase(t *testing.T) {
 			t.Errorf("report = %+v, want no prefix, no model, searched [keyword], k and candidates 0", r)
 		}
 		var out bytes.Buffer
-		if err := run(ctx, []string{"-method", "keyword", "Fireball"}, testEnv(nil), &out, noEmbedder(t)); err != nil {
+		if err := run(ctx, []string{"-method", "keyword", "Fireball"}, searchDeps(t, testEnv(nil), &out, noEmbedder(t))); err != nil {
 			t.Fatalf("run: %v", err)
 		}
 		if w := "Found by: keyword (keyword rank: 1, vector rank: not searched)"; !strings.Contains(out.String(), w) {
@@ -264,7 +265,7 @@ func TestAskDatabase(t *testing.T) {
 
 	t.Run("plain text", func(t *testing.T) {
 		var out bytes.Buffer
-		if err := run(ctx, []string{"Fireball"}, testEnv(nil), &out, fixedEmbedder(fake)); err != nil {
+		if err := run(ctx, []string{"Fireball"}, searchDeps(t, testEnv(nil), &out, fixedEmbedder(fake))); err != nil {
 			t.Fatalf("run: %v", err)
 		}
 		for _, w := range []string{
@@ -273,6 +274,44 @@ func TestAskDatabase(t *testing.T) {
 		} {
 			if !strings.Contains(out.String(), w) {
 				t.Errorf("output does not contain %q:\n%s", w, out.String())
+			}
+		}
+	})
+
+	// The answer mode runs the default search, then sends what it found.
+	t.Run("answer", func(t *testing.T) {
+		fake.Reset()
+		gen := &llmtest.Fake{Deltas: []string{"8d6 [spells.fireball]", " [spells.haste]."}}
+		calls := 0
+		var out, errOut bytes.Buffer
+		err := run(ctx, []string{"-answer", "-json", "Fireball"}, deps{getenv: testEnv(nil), stdout: &out, stderr: &errOut,
+			newEmbedder: fixedEmbedder(fake), backends: fakeBackends(gen, &calls)})
+		if err != nil {
+			t.Fatalf("run: %v", err)
+		}
+		if texts := fake.Texts(); len(texts) != 1 || texts[0] != search.QueryText("Fireball", search.DefaultPrefix) {
+			t.Errorf("embedded %q, want the question with the default prefix", texts)
+		}
+		var r answerReport
+		if err := json.Unmarshal(out.Bytes(), &r); err != nil {
+			t.Fatalf("decode output: %v\n%s", err, out.String())
+		}
+		if len(r.RetrievedIDs) == 0 || len(r.RetrievedIDs) > search.DefaultLimit || r.RetrievedIDs[0] != "spells.fireball" {
+			t.Errorf("retrieved_ids = %q, want spells.fireball first, at most %d", r.RetrievedIDs, search.DefaultLimit)
+		}
+		if !slices.Equal(r.CitedIDs, []string{"spells.fireball", "spells.haste"}) || !slices.Equal(r.InvalidCitedIDs, []string{"spells.haste"}) {
+			t.Errorf("cited %q, invalid %q; want both, spells.haste invalid", r.CitedIDs, r.InvalidCitedIDs)
+		}
+		if r.Backend != llmtest.DefaultName || r.Model != defaultModel || calls != 1 {
+			t.Errorf("backend %s, model %s, %d backends created; want fake, %s, 1", r.Backend, r.Model, calls, defaultModel)
+		}
+		reqs := gen.Requests()
+		if len(reqs) != 1 {
+			t.Fatalf("got %d requests, want 1", len(reqs))
+		}
+		for _, id := range r.RetrievedIDs {
+			if !strings.Contains(reqs[0].Messages[0].Text, `<passage id="`+id+`"`) {
+				t.Errorf("the prompt lacks passage %s", id)
 			}
 		}
 	})
@@ -295,7 +334,7 @@ func TestAskDatabaseRefused(t *testing.T) {
 		return ""
 	}
 	var out bytes.Buffer
-	err = run(context.Background(), []string{"-method", "keyword", "Fireball"}, env, &out, noEmbedder(t))
+	err = run(context.Background(), []string{"-method", "keyword", "Fireball"}, searchDeps(t, env, &out, noEmbedder(t)))
 	if err == nil {
 		t.Fatal("err = nil, want a refused connection")
 	}
@@ -341,7 +380,7 @@ func TestAskLive(t *testing.T) {
 		t.Run(tt.question, func(t *testing.T) {
 			var out bytes.Buffer
 			env := testEnv(map[string]string{ollama.EnvHost: os.Getenv(ollama.EnvHost)})
-			if err := run(ctx, []string{"-json", tt.question}, env, &out, ollamaFromEnv); err != nil {
+			if err := run(ctx, []string{"-json", tt.question}, searchDeps(t, env, &out, ollamaFromEnv)); err != nil {
 				t.Fatalf("run: %v", err)
 			}
 			var r report
