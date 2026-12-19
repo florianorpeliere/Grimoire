@@ -31,12 +31,13 @@ const (
 
 // received is what the fake CLI got from Generate.
 type received struct {
-	Args      []string
-	Stdin     string
-	Dir       string
-	DirFiles  int
-	HasAPIKey bool
-	MaxTokens string
+	Args        []string
+	Stdin       string
+	Dir         string
+	DirFiles    int
+	HasAPIKey   bool
+	HasThinking bool
+	MaxTokens   string
 }
 
 // TestFakeCLI is the fake claude program. It does nothing in a normal test
@@ -53,9 +54,10 @@ func TestFakeCLI(t *testing.T) {
 	dir, _ := os.Getwd()
 	entries, _ := os.ReadDir(dir)
 	_, hasKey := os.LookupEnv("ANTHROPIC_API_KEY")
+	_, hasThinking := os.LookupEnv("MAX_THINKING_TOKENS")
 	if path := os.Getenv(envRecord); path != "" {
 		b, _ := json.Marshal(received{Args: args, Stdin: string(stdin), Dir: dir, DirFiles: len(entries),
-			HasAPIKey: hasKey, MaxTokens: os.Getenv("CLAUDE_CODE_MAX_OUTPUT_TOKENS")})
+			HasAPIKey: hasKey, HasThinking: hasThinking, MaxTokens: os.Getenv("CLAUDE_CODE_MAX_OUTPUT_TOKENS")})
 		_ = os.WriteFile(path, b, 0o600)
 	}
 	if path := os.Getenv(envFixture); path != "" {
@@ -163,6 +165,7 @@ func TestGenerate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("ANTHROPIC_API_KEY", "test-key-not-a-real-secret")
+			t.Setenv("MAX_THINKING_TOKENS", "1024")
 			cli, record := fake(t, tt.env)
 			var deltas []string
 			req := request(tt.maxTokens)
@@ -217,6 +220,9 @@ func TestGenerate(t *testing.T) {
 			if got.HasAPIKey {
 				t.Error("ANTHROPIC_API_KEY was passed to the CLI")
 			}
+			if got.HasThinking {
+				t.Error("MAX_THINKING_TOKENS was passed to the CLI")
+			}
 			wantMax := fmt.Sprint(claudecli.DefaultMaxTokens)
 			if tt.maxTokens > 0 {
 				wantMax = fmt.Sprint(tt.maxTokens)
@@ -247,22 +253,25 @@ func fmtUsage(u *llm.Usage) string {
 		u.CacheCreation5mInputTokens, u.CacheCreation1hInputTokens, u.CacheReadInputTokens, out)
 }
 
-// The process is stopped when the caller stops reading: a callback error or
-// a cancelled context. The fake would otherwise run for a minute.
+// The process is stopped when the caller stops reading: a callback error, a
+// cancelled context or a malformed line. The fake would otherwise run for a
+// minute, its stdout still open.
 func TestGenerateStops(t *testing.T) {
 	errStop := errors.New("stop")
+	first := `{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}}` + "\n"
 	tests := []struct {
 		name    string
+		raw     string // output before the fake hangs
 		onText  func(cancel context.CancelFunc) error
 		wantErr error
 	}{
-		{name: "callback error", onText: func(context.CancelFunc) error { return errStop }, wantErr: errStop},
-		{name: "context cancelled", onText: func(cancel context.CancelFunc) error { cancel(); return nil }, wantErr: context.Canceled},
+		{name: "callback error", raw: first, onText: func(context.CancelFunc) error { return errStop }, wantErr: errStop},
+		{name: "context cancelled", raw: first, onText: func(cancel context.CancelFunc) error { cancel(); return nil }, wantErr: context.Canceled},
+		{name: "malformed line", raw: first + "not json\n", onText: func(context.CancelFunc) error { return nil }, wantErr: claudecli.ErrMalformedOutput},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			first := `{"type":"stream_event","event":{"type":"content_block_delta","delta":{"type":"text_delta","text":"Hi"}}}` + "\n"
-			cli, _ := fake(t, map[string]string{envRaw: first, envHang: "1"})
+			cli, _ := fake(t, map[string]string{envRaw: tt.raw, envHang: "1"})
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
 			start := time.Now()
@@ -326,7 +335,7 @@ func TestGenerateInvalidRequest(t *testing.T) {
 }
 
 // EnvLiveTest turns on TestLiveCLI, which runs the real Claude Code CLI with
-// the developer's own login.
+// the developer's own CLI configuration.
 const EnvLiveTest = "GRIMOIRE_CLAUDE_CLI_LIVE_TEST"
 
 // TestLiveCLI runs the installed CLI once. It runs only when
@@ -334,7 +343,7 @@ const EnvLiveTest = "GRIMOIRE_CLAUDE_CLI_LIVE_TEST"
 // claude-sonnet-5-5.
 func TestLiveCLI(t *testing.T) {
 	if os.Getenv(EnvLiveTest) != "1" {
-		t.Skip("skipped: runs the real Claude Code CLI with your own login; set " + EnvLiveTest + "=1 to run it")
+		t.Skip("skipped: runs the real Claude Code CLI with your own CLI configuration; set " + EnvLiveTest + "=1 to run it")
 	}
 	model, err := llm.ModelFromEnv("", os.Getenv)
 	if err != nil {

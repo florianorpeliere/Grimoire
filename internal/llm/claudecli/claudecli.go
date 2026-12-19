@@ -1,8 +1,14 @@
 // Package claudecli is an llm.Generator that runs the Claude Code CLI
 // installed on the developer's machine (claude -p), for local development
-// only. It authenticates with the CLI's own login: it reads, copies and sets
-// no credential, and removes ANTHROPIC_API_KEY from the environment of the
-// CLI, so that the CLI never bills the Grimoire API key.
+// only. The CLI uses the developer's own CLI configuration (its login, or
+// whatever authentication the developer has set up for it): this package
+// reads, copies and sets no credential. It only withholds ANTHROPIC_API_KEY
+// from the CLI, so that the CLI never bills the Grimoire API key, and
+// MAX_THINKING_TOKENS, so that thinking stays off (see --settings below).
+//
+// Answers may echo details of the developer's CLI environment, since the CLI
+// adds sections of its own to the context (see below). Read them before
+// pasting them into an issue or PR; eval tooling must never persist them.
 //
 // Its answers, latency and cost do not represent the Claude API: the CLI adds
 // sections of its own to the system prompt (see below) and has its own
@@ -62,8 +68,11 @@ const (
 	// API backend.
 	DefaultMaxTokens = 4096
 	// envAPIKey is removed from the environment of the CLI, which would
-	// otherwise prefer it to its own login.
+	// otherwise prefer it to the developer's own configuration.
 	envAPIKey = "ANTHROPIC_API_KEY"
+	// envThinking is removed from the environment of the CLI, so that it
+	// cannot turn thinking back on against --settings.
+	envThinking = "MAX_THINKING_TOKENS"
 	// envMaxTokens is how the CLI takes an output cap.
 	envMaxTokens = "CLAUDE_CODE_MAX_OUTPUT_TOKENS"
 	// waitDelay bounds the wait for the process once its context is done.
@@ -99,7 +108,7 @@ var _ llm.Generator = (*CLI)(nil)
 
 // New returns a CLI that runs the claude program found in PATH. It fails with
 // ErrNoCLI when there is none. It reads no environment variable: the CLI
-// uses its own login.
+// uses the developer's own configuration.
 func New() (*CLI, error) {
 	path, err := exec.LookPath(Program)
 	if err != nil {
@@ -112,8 +121,8 @@ func New() (*CLI, error) {
 func (c *CLI) Name() string { return Backend }
 
 // cliArgs are the command-line arguments of one call with model and system.
-// The system prompt is always passed, even empty, so that the CLI's default
-// prompt is never used.
+// The system prompt flag is always passed, even when the prompt is empty
+// (Grimoire always sends one).
 func cliArgs(model, system string) []string {
 	return []string{
 		"-p",
@@ -132,13 +141,13 @@ func cliArgs(model, system string) []string {
 	}
 }
 
-// environ returns env without ANTHROPIC_API_KEY or an output cap, with the
-// output cap set to maxTokens.
+// environ returns env without ANTHROPIC_API_KEY, MAX_THINKING_TOKENS or an
+// output cap, with the output cap set to maxTokens.
 func environ(env []string, maxTokens int) []string {
 	out := make([]string, 0, len(env)+1)
 	for _, kv := range env {
 		k, _, _ := strings.Cut(kv, "=")
-		if k == envAPIKey || k == envMaxTokens {
+		if k == envAPIKey || k == envThinking || k == envMaxTokens {
 			continue
 		}
 		out = append(out, kv)
@@ -204,8 +213,9 @@ func (c *CLI) Generate(ctx context.Context, req llm.Request, onText func(string)
 	p := parser{res: &res, start: start, onText: onText}
 	readErr := p.read(stdout)
 	if readErr != nil {
-		cancel() // stop the process: its output is no longer read
-		_, _ = io.Copy(io.Discard, stdout)
+		// Kill the process: its output is no longer read. Wait then closes
+		// the pipe, and WaitDelay bounds the wait.
+		cancel()
 	}
 	waitErr := cmd.Wait()
 

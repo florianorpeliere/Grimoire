@@ -251,7 +251,7 @@ func TestUsageAnswer(t *testing.T) {
 	for _, w := range []string{"-answer", "-backend b", "claude-api", "GRIMOIRE_BACKEND", "claude-sonnet-5-5",
 		"GRIMOIRE_MODEL", "ANTHROPIC_API_KEY", `"The SRD does not say"`, "[spells.fireball]",
 		"cost in USD: a number, or null when unknown", "tokens used: an object, or null when unknown",
-		"claude-cli", `"not_measured"`, "never with\n  ANTHROPIC_API_KEY"} {
+		"claude-cli", `"not_measured"`, "only ANTHROPIC_API_KEY is\n  withheld", "eval tooling must never persist them"} {
 		if !strings.Contains(usage, w) {
 			t.Errorf("usage does not contain %q", w)
 		}

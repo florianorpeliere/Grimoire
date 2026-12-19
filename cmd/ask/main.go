@@ -125,11 +125,14 @@ Answer mode (-answer):
   command exits 1 before searching.
 
   The %[13]s backend, for local development only, runs the Claude Code CLI
-  installed on this machine ("claude" in PATH) with its own login, never with
-  %[12]s; it is used only when named by -backend or %[8]s.
-  Its answers and times do not represent the Claude API (the CLI adds its own
-  sections to the system prompt), and its cost is not measured: cost_usd is
-  null and cost_status "not_measured".
+  installed on this machine ("claude" in PATH) with your own CLI configuration
+  and authentication; of the credentials, only %[12]s is
+  withheld from it. It is used only when named by -backend or
+  %[8]s. Its answers and times do not represent
+  the Claude API (the CLI adds its own sections to the context), and its cost
+  is not measured: cost_usd is null and cost_status "not_measured". Its
+  answers may echo details of your CLI environment: read them before pasting
+  them into an issue or PR; eval tooling must never persist them.
 
   JSON output with -answer (one object; null means unknown):
   question                the question
