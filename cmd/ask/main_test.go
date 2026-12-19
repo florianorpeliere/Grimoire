@@ -121,7 +121,7 @@ func TestRunErrors(t *testing.T) {
 				factory = ollamaFromEnv
 			}
 			var out bytes.Buffer
-			err := run(context.Background(), tt.args, func(k string) string { return tt.env[k] }, &out, factory)
+			err := run(context.Background(), tt.args, searchDeps(t, func(k string) string { return tt.env[k] }, &out, factory))
 			if err == nil {
 				t.Fatal("err = nil, want an error")
 			}
