@@ -14,6 +14,7 @@ import (
 	"github.com/florianorpeliere/grimoire/internal/embed/embedtest"
 	"github.com/florianorpeliere/grimoire/internal/llm"
 	"github.com/florianorpeliere/grimoire/internal/llm/claude"
+	"github.com/florianorpeliere/grimoire/internal/llm/claudecli"
 )
 
 // searchDeps are the deps of a run without -answer: creating a generation
@@ -83,6 +84,7 @@ func TestRunAnswerErrors(t *testing.T) {
 		wantErr   error
 		wantUsage bool
 		wantMsg   string
+		emptyPath bool // run with an empty PATH
 	}{
 		{name: "no API key", args: []string{"-answer", "Fireball"},
 			env: map[string]string{"DATABASE_URL": unreachableDB}, wantErr: claude.ErrNoAPIKey},
@@ -93,12 +95,18 @@ func TestRunAnswerErrors(t *testing.T) {
 		{name: "unknown backend in the environment is not", args: []string{"-answer", "Fireball"},
 			env:     map[string]string{"DATABASE_URL": unreachableDB, answer.EnvBackend: "nope"},
 			wantErr: answer.ErrUnknownBackend, wantMsg: "GRIMOIRE_BACKEND: "},
+		{name: "CLI backend without the CLI in PATH", args: []string{"-answer", "-backend", claudecli.Backend, "Fireball"},
+			env: map[string]string{"DATABASE_URL": unreachableDB}, emptyPath: true, wantErr: claudecli.ErrNoCLI,
+			wantMsg: "backend claude-cli: claude CLI not found in PATH"},
 		{name: "key set: reaches the database, calls nothing", args: []string{"-answer", "Fireball"},
 			env:     map[string]string{"DATABASE_URL": unreachableDB, claude.EnvAPIKey: "test-key"},
 			wantMsg: "cannot reach the database at DATABASE_URL"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.emptyPath {
+				t.Setenv("PATH", t.TempDir())
+			}
 			e := &embedtest.Fake{ModelName: "fake-model", Dim: 4}
 			calls := 0
 			var out, errOut bytes.Buffer
@@ -202,6 +210,13 @@ func TestSummary(t *testing.T) {
 			r:    answer.Report{Model: "m"},
 			want: []string{"Tokens: unknown\n", "Cost: unknown\n"},
 		},
+		{
+			name: "usage known, cost not measured",
+			r: answer.Report{Model: "m", CostStatus: answer.CostNotMeasured,
+				Usage: &answer.Usage{InputTokens: 3, CacheCreationInputTokens: 700, OutputTokens: i64(40)}},
+			want:    []string{"Tokens: 703 input (3 uncached, 700 cache write, 0 cache read), 40 output\n", "Cost: not measured (local development backend)\n"},
+			notWant: []string{"unknown", "$"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -235,7 +250,8 @@ func TestUsageAnswer(t *testing.T) {
 	}
 	for _, w := range []string{"-answer", "-backend b", "claude-api", "GRIMOIRE_BACKEND", "claude-sonnet-5-5",
 		"GRIMOIRE_MODEL", "ANTHROPIC_API_KEY", `"The SRD does not say"`, "[spells.fireball]",
-		"cost in USD: a number, or null when unknown", "tokens used: an object, or null when unknown"} {
+		"cost in USD: a number, or null when unknown", "tokens used: an object, or null when unknown",
+		"claude-cli", `"not_measured"`, "never with\n  ANTHROPIC_API_KEY"} {
 		if !strings.Contains(usage, w) {
 			t.Errorf("usage does not contain %q", w)
 		}

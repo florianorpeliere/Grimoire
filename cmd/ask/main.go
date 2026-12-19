@@ -6,7 +6,8 @@
 //
 // With -answer it runs the default hybrid search, then sends the question and
 // the passages to a generation backend (the Claude API by default, which
-// costs money) and streams an answer that cites the passage ids. The pipeline,
+// costs money; or, when named, the local Claude Code CLI for development) and
+// streams an answer that cites the passage ids. The pipeline,
 // the prompt and the report are in internal/answer; this command only parses
 // the flags and prints.
 //
@@ -40,6 +41,7 @@ import (
 	"github.com/florianorpeliere/grimoire/internal/embed/ollama"
 	"github.com/florianorpeliere/grimoire/internal/llm"
 	"github.com/florianorpeliere/grimoire/internal/llm/claude"
+	"github.com/florianorpeliere/grimoire/internal/llm/claudecli"
 	"github.com/florianorpeliere/grimoire/internal/search"
 )
 
@@ -122,6 +124,13 @@ Answer mode (-answer):
   %[7]s backend reads its key from %[12]s; without it the
   command exits 1 before searching.
 
+  The %[13]s backend, for local development only, runs the Claude Code CLI
+  installed on this machine ("claude" in PATH) with its own login, never with
+  %[12]s; it is used only when named by -backend or %[8]s.
+  Its answers and times do not represent the Claude API (the CLI adds its own
+  sections to the system prompt), and its cost is not measured: cost_usd is
+  null and cost_status "not_measured".
+
   JSON output with -answer (one object; null means unknown):
   question                the question
   backend                 the generation backend, e.g. "%[7]s"
@@ -148,7 +157,13 @@ Answer mode (-answer):
     cache_creation_input_tokens  input written to the prompt cache
     cache_read_input_tokens      input read from the prompt cache
     output_tokens                output, null if unknown
-  cost_usd                cost in USD: a number, or null when unknown
+  cost_usd                cost in USD: a number, or null when unknown or
+                          not measured
+  cost_status             "measured" (cost_usd is the cost), "unknown" (the
+                          backend measures cost but could not for this call,
+                          e.g. a model without a known price) or
+                          "not_measured" (the backend never measures cost:
+                          %[13]s)
 
 Errors go to stderr as plain text, also with -json: check the exit status.
 If the generation fails, the tokens and cost known so far go to stderr too.
@@ -156,7 +171,7 @@ Exit status: 0 on success, also when no passage is found; 1 on error; 2 on
 a usage error.
 `, ollama.Model, search.DefaultLimit, 2*search.DefaultCandidates, search.DefaultK, search.DefaultCandidates,
 	strings.Join(answer.DefaultBackends.Names(), ", "), answer.DefaultBackend, answer.EnvBackend,
-	answer.RefusalSentence, answer.DefaultModel, llm.EnvModel, claude.EnvAPIKey)
+	answer.RefusalSentence, answer.DefaultModel, llm.EnvModel, claude.EnvAPIKey, claudecli.Backend)
 
 // errUsage marks command-line mistakes, reported with exit code 2.
 var errUsage = errors.New("invalid usage")

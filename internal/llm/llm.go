@@ -91,6 +91,10 @@ type Result struct {
 	// cannot be fully accounted for (for example a retried attempt that may
 	// have been billed). It is never a placeholder zero.
 	CostUSD *float64
+	// CostNotMeasured is true when the backend does not measure cost at all,
+	// whatever the model (the local Claude Code CLI backend). CostUSD is then
+	// nil, and that nil does not mean a price is missing.
+	CostNotMeasured bool
 }
 
 // Generator sends a conversation to a model and streams the answer.

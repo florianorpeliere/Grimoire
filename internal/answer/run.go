@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/florianorpeliere/grimoire/internal/embed"
+	"github.com/florianorpeliere/grimoire/internal/llm"
 	"github.com/florianorpeliere/grimoire/internal/search"
 )
 
@@ -43,11 +44,37 @@ type Report struct {
 	TotalMS      float64  `json:"total_ms"`
 	// Usage is nil when the backend does not report it.
 	Usage *Usage `json:"usage"`
-	// CostUSD is nil when the cost is unknown.
+	// CostUSD is nil when the cost is unknown or not measured.
 	CostUSD *float64 `json:"cost_usd"`
+	// CostStatus says what CostUSD is: CostMeasured, CostUnknown or
+	// CostNotMeasured.
+	CostStatus string `json:"cost_status"`
 
 	// Passages are the passages sent, best first.
 	Passages []Passage `json:"-"`
+}
+
+// The values of Report.CostStatus.
+const (
+	// CostMeasured: CostUSD is the cost of the call.
+	CostMeasured = "measured"
+	// CostUnknown: the backend measures cost, but not for this call (a model
+	// without a price, a count missing, a retried attempt). CostUSD is nil.
+	CostUnknown = "unknown"
+	// CostNotMeasured: the backend never measures cost (the local Claude Code
+	// CLI). CostUSD is nil.
+	CostNotMeasured = "not_measured"
+)
+
+// costStatus returns the CostStatus of res.
+func costStatus(res llm.Result) string {
+	switch {
+	case res.CostNotMeasured:
+		return CostNotMeasured
+	case res.CostUSD == nil:
+		return CostUnknown
+	}
+	return CostMeasured
 }
 
 // Usage is the token usage of the call.
@@ -119,6 +146,10 @@ func generate(ctx context.Context, g Generation, question string, passages []Pas
 	r.TotalMS = ms(time.Since(start))
 	r.Answer = text.String()
 	r.Backend, r.Model, r.StopReason, r.CostUSD = res.Backend, res.Model, res.StopReason, res.CostUSD
+	r.CostStatus = costStatus(res)
+	if res.CostNotMeasured {
+		r.CostUSD = nil
+	}
 	if r.Backend == "" {
 		r.Backend = g.Name()
 	}

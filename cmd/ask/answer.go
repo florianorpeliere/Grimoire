@@ -89,7 +89,8 @@ func writeCitations(w io.Writer, r answer.Report) error {
 
 // summary ends the run summary on stderr, after the header line that names
 // the backend, the requested model and the prompt version: tokens, cost and
-// times. Unknown values are written "unknown".
+// times. Unknown values are written "unknown"; a cost the backend does not
+// measure, "not measured".
 func summary(r answer.Report, requested string) string {
 	var b strings.Builder
 	if r.Model != "" && r.Model != requested {
@@ -108,9 +109,12 @@ func summary(r answer.Report, requested string) string {
 		}
 	}
 	b.WriteString("\nCost: ")
-	if r.CostUSD == nil {
+	switch {
+	case r.CostStatus == answer.CostNotMeasured:
+		b.WriteString("not measured (local development backend)")
+	case r.CostUSD == nil:
 		b.WriteString("unknown")
-	} else {
+	default:
 		fmt.Fprintf(&b, "$%.4f", *r.CostUSD)
 	}
 	b.WriteString("\nTime: first token ")

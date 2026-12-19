@@ -2,12 +2,15 @@ package answer
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/florianorpeliere/grimoire/internal/llm"
 	"github.com/florianorpeliere/grimoire/internal/llm/claude"
+	"github.com/florianorpeliere/grimoire/internal/llm/claudecli"
 	"github.com/florianorpeliere/grimoire/internal/llm/llmtest"
 )
 
@@ -21,7 +24,8 @@ func TestNewGeneration(t *testing.T) {
 		name        string
 		backend     string
 		env         map[string]string
-		real        bool // use DefaultBackends instead of fakes
+		real        bool   // use DefaultBackends instead of fakes
+		path        string // PATH, when set
 		wantBackend string
 		wantModel   string
 		wantErr     error
@@ -45,11 +49,27 @@ func TestNewGeneration(t *testing.T) {
 		{name: "blank API key", real: true, env: map[string]string{claude.EnvAPIKey: " "}, wantErr: claude.ErrNoAPIKey},
 		{name: "unknown backend name", backend: "nope", wantErr: ErrUnknownBackend,
 			wantMsg: `unknown backend "nope" (want one of: claude-api, other)`},
+		{name: "CLI backend by name, no API key needed", backend: claudecli.Backend, real: true, path: "fake-claude",
+			env: map[string]string{llm.EnvModel: "claude-haiku-5-5"}, wantBackend: claudecli.Backend, wantModel: "claude-haiku-5-5"},
+		{name: "CLI backend from the environment, default model", real: true, path: "fake-claude",
+			env: map[string]string{EnvBackend: claudecli.Backend}, wantBackend: claudecli.Backend, wantModel: DefaultModel},
+		{name: "CLI backend, CLI missing", backend: claudecli.Backend, real: true, path: "empty", wantErr: claudecli.ErrNoCLI,
+			wantMsg: "backend claude-cli: claude CLI not found in PATH"},
 		{name: "unknown backend in the environment", env: map[string]string{EnvBackend: "nope"}, wantErr: ErrUnknownBackend,
 			wantMsg: `GRIMOIRE_BACKEND: unknown backend "nope"`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			switch tt.path {
+			case "fake-claude": // a PATH with an executable named claude, never run
+				dir := t.TempDir()
+				if err := os.WriteFile(filepath.Join(dir, claudecli.Program), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				t.Setenv("PATH", dir)
+			case "empty":
+				t.Setenv("PATH", t.TempDir())
+			}
 			bs := fakes
 			if tt.real {
 				bs = DefaultBackends
@@ -79,7 +99,10 @@ func TestBackendNames(t *testing.T) {
 	if got := bs.Names(); !slices.Equal(got, []string{"a", "b", "c"}) {
 		t.Errorf("Names() = %q, want sorted", got)
 	}
-	if got := DefaultBackends.Names(); !slices.Equal(got, []string{claude.Backend}) {
-		t.Errorf("DefaultBackends = %q, want only %s", got, claude.Backend)
+	if got := DefaultBackends.Names(); !slices.Equal(got, []string{claude.Backend, claudecli.Backend}) {
+		t.Errorf("DefaultBackends = %q, want %s and %s", got, claude.Backend, claudecli.Backend)
+	}
+	if DefaultBackend != claude.Backend {
+		t.Errorf("DefaultBackend = %s, want %s: the CLI backend is never the default", DefaultBackend, claude.Backend)
 	}
 }
