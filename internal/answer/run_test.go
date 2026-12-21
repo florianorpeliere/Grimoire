@@ -62,16 +62,27 @@ func TestGenerate(t *testing.T) {
 				"refused": false, "partial": false, "stop_reason": "end_turn", "search_ms": 12.0,
 				"usage": map[string]any{"input_tokens": 900.0, "cache_creation_input_tokens": 10.0,
 					"cache_read_input_tokens": 100.0, "output_tokens": 42.0},
-				"cost_usd": 0.0123,
+				"cost_usd": 0.0123, "cost_status": "measured",
 			},
 		},
 		{
 			name: "refusal, usage and cost unknown",
-			fake: &llmtest.Fake{BackendName: "claude-cli", Deltas: []string{"The SRD does not say: no."}},
+			fake: &llmtest.Fake{BackendName: "other", Deltas: []string{"The SRD does not say: no."}},
 			want: map[string]any{
-				"backend": "claude-cli", "answer": "The SRD does not say: no.",
+				"backend": "other", "answer": "The SRD does not say: no.",
 				"cited_ids": []any{}, "invalid_cited_ids": []any{},
 				"refused": true, "partial": false, "stop_reason": "", "usage": nil, "cost_usd": nil,
+				"cost_status": "unknown",
+			},
+		},
+		{
+			name: "usage known, cost not measured",
+			fake: &llmtest.Fake{BackendName: "claude-cli", Deltas: []string{"8d6 [spells.fireball]."},
+				Result: llm.Result{CostNotMeasured: true, CostUSD: f64(1), Usage: &llm.Usage{InputTokens: 7, OutputTokens: i64(3)}}},
+			want: map[string]any{
+				"backend": "claude-cli", "cost_usd": nil, "cost_status": "not_measured",
+				"usage": map[string]any{"input_tokens": 7.0, "cache_creation_input_tokens": 0.0,
+					"cache_read_input_tokens": 0.0, "output_tokens": 3.0},
 			},
 		},
 		{
@@ -133,13 +144,16 @@ func TestGenerate(t *testing.T) {
 // A failed generation wraps ErrGenerate and keeps what is known of the call.
 func TestGenerateError(t *testing.T) {
 	cut := errors.New("stream cut")
-	fake := &llmtest.Fake{Deltas: []string{"It deals"}, Err: cut, Result: llm.Result{Usage: &llm.Usage{InputTokens: 1000}}}
+	fake := &llmtest.Fake{Deltas: []string{"It deals"}, Err: cut, Result: llm.Result{Usage: &llm.Usage{InputTokens: 1000}, CostNotMeasured: true}}
 	r, err := runGenerate(t, fake, nil)
 	if !errors.Is(err, ErrGenerate) || !errors.Is(err, cut) {
 		t.Fatalf("err = %v, want ErrGenerate wrapping %v", err, cut)
 	}
 	if r.Backend != "fake" || r.Model != DefaultModel || r.Answer != "It deals" || r.Usage == nil || r.Usage.InputTokens != 1000 {
 		t.Errorf("report = %+v, want backend, model, partial answer and usage", r)
+	}
+	if r.CostStatus != CostNotMeasured {
+		t.Errorf("cost_status = %q, want %q", r.CostStatus, CostNotMeasured)
 	}
 	if r.Refused || r.Partial || len(r.CitedIDs) != 0 {
 		t.Errorf("report = %+v, want the answer left unchecked", r)

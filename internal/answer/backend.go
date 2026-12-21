@@ -8,6 +8,7 @@ import (
 
 	"github.com/florianorpeliere/grimoire/internal/llm"
 	"github.com/florianorpeliere/grimoire/internal/llm/claude"
+	"github.com/florianorpeliere/grimoire/internal/llm/claudecli"
 )
 
 const (
@@ -33,10 +34,18 @@ type NewGenerator func(getenv func(string) string) (llm.Generator, error)
 type Backends map[string]NewGenerator
 
 // DefaultBackends are the generation backends a caller can name. A new
-// backend is one more entry.
+// backend is one more entry. claudecli.Backend, the local Claude Code CLI, is
+// for local development only and is never the default.
 var DefaultBackends = Backends{
 	claude.Backend: func(getenv func(string) string) (llm.Generator, error) {
 		c, err := claude.FromEnv(getenv)
+		if err != nil {
+			return nil, err
+		}
+		return c, nil
+	},
+	claudecli.Backend: func(func(string) string) (llm.Generator, error) {
+		c, err := claudecli.New()
 		if err != nil {
 			return nil, err
 		}
